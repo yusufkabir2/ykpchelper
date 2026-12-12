@@ -1,6 +1,7 @@
 [
-  {"id":"corsair-vengeance-ddr5-32-6000","name":"Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30","type":"DDR5","modules":2,"capacityGB":32,"speedMTs":6000},
-  {"id":"gskill-flare-x5-32-6000","name":"G.Skill Flare X5 32GB (2x16GB) DDR5-6000 CL30","type":"DDR5","modules":2,"capacityGB":32,"speedMTs":6000},
-  {"id":"kingston-fury-beast-ddr4-16-3200","name":"Kingston FURY Beast 16GB (2x8GB) DDR4-3200","type":"DDR4","modules":2,"capacityGB":16,"speedMTs":3200},
-  {"id":"corsair-lpx-ddr4-32-3200","name":"Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200","type":"DDR4","modules":2,"capacityGB":32,"speedMTs":3200}
+  {"id": "corsair-vengeance-ddr5-32-6000", "name": "Corsair Vengeance 32GB (2x16GB) DDR5-6000 CL30", "type": "DDR5", "modules": 2, "capacityGB": 32, "speedMTs": 6000},
+  {"id": "gskill-flare-x5-32-6000", "name": "G.Skill Flare X5 32GB (2x16GB) DDR5-6000 CL30", "type": "DDR5", "modules": 2, "capacityGB": 32, "speedMTs": 6000},
+  {"id": "kingston-fury-beast-ddr4-16-3200", "name": "Kingston FURY Beast 16GB (2x8GB) DDR4-3200", "type": "DDR4", "modules": 2, "capacityGB": 16, "speedMTs": 3200},
+  {"id": "corsair-lpx-ddr4-32-3200", "name": "Corsair Vengeance LPX 32GB (2x16GB) DDR4-3200", "type": "DDR4", "modules": 2, "capacityGB": 32, "speedMTs": 3200},
+  {"id": "crucial-ddr5-16-5600", "name": "Crucial 16GB (2x8GB) DDR5-5600", "type": "DDR5", "modules": 2, "capacityGB": 16, "speedMTs": 5600}
 ]
