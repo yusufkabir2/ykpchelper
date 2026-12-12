@@ -299,3 +299,21 @@ body.entering .summary { animation: rise .7s var(--ease) .25s both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Owned parts, share, performance ---------- */
+.cond button { min-width: 0; padding: 6px 4px; }
+.cond button.on[data-c="owned"] { background: linear-gradient(135deg, #2bb673, var(--ok)); color: #fff; box-shadow: 0 8px 24px -8px rgba(20, 138, 72, .5); }
+.row-side { min-width: 0; }
+button.share { width: 100%; margin: 4px 0 14px; }
+button.share:disabled { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+.perf { margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px; display: grid; gap: 6px;
+  background: linear-gradient(135deg, rgba(61, 139, 255, .08), rgba(255, 79, 163, .07), rgba(255, 138, 61, .08)); border: 1px solid rgba(255, 79, 163, .2); animation: drop .35s var(--ease); }
+.perf-head { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.perf strong { font-family: "Inter Tight", Inter, sans-serif; font-size: 17px; }
+.perf-meter { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.perf-meter span { height: 6px; border-radius: 4px; background: var(--line); transition: background .4s; }
+.perf-meter span.on { background: var(--brand); background-size: 700% 100%; }
+.perf-meter span.on:nth-child(1) { background-position: 0 0; } .perf-meter span.on:nth-child(2) { background-position: 16% 0; }
+.perf-meter span.on:nth-child(3) { background-position: 33% 0; } .perf-meter span.on:nth-child(4) { background-position: 50% 0; }
+.perf-meter span.on:nth-child(5) { background-position: 66% 0; } .perf-meter span.on:nth-child(6) { background-position: 83% 0; }
+.perf-meter span.on:nth-child(7) { background-position: 100% 0; }

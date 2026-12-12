@@ -119,7 +119,7 @@
   const partOf = (key, id) => byId[key].get(id);
   for (const k of Object.keys(state.ids)) if (state.ids[k] && !partOf(k, state.ids[k])) state.ids[k] = undefined;
 
-  const priceFor = (id, c) => { const p = prices[id]; if (!p) return null; return c === "new" ? p.new : typicalUsed(p.used); };
+  const priceFor = (id, c) => { if (c === "owned") return 0; const p = prices[id]; if (!p) return null; return c === "new" ? p.new : typicalUsed(p.used); };
   const usedLow = (id) => prices[id]?.used?.low ?? null;
   const usedHigh = (id) => prices[id]?.used?.high ?? null;
   const usedRange = (id) => usedLow(id) == null ? null : `${gbp(usedLow(id))}–${gbp(usedHigh(id))}`;
@@ -203,7 +203,7 @@
         right.append(el("span", null, n != null ? `${gbp(n)} new` : "–"), el("small", null, u ? `${u} used` : "no used price yet"));
         if (!fits(p)) left.append(el("em", "nofit", "✖ Won't fit your build"));
         btn.append(partVisual(cat.key, p, "sm"), left, right);
-        btn.addEventListener("click", () => { state.ids[cat.key] = p.id; openPicker = null; justPicked = cat.key; update(); });
+        btn.addEventListener("click", () => { state.ids[cat.key] = p.id; if (state.conditions[cat.key] === "owned") delete state.conditions[cat.key]; openPicker = null; justPicked = cat.key; update(); });
         li.appendChild(btn);
         list.appendChild(li);
       }
@@ -253,12 +253,13 @@
       }
 
       const cond = el("div", "cond");
-      for (const c of ["new", "used"]) {
+      for (const c of ["new", "used", "owned"]) {
         const b = el("button");
         b.dataset.c = c;
         const price = part ? priceFor(part.id, c) : null;
         b.disabled = !part || price == null;
-        b.append(c === "new" ? "New" : "Used", el("small", null, price == null ? "–" : c === "new" ? gbp(price) : usedRange(part.id)));
+        if (c === "owned") b.title = "You already have this part, so it costs nothing. We still check it fits.";
+        b.append(c === "new" ? "New" : c === "used" ? "Used" : "I own it", el("small", null, price == null ? "–" : c === "new" ? gbp(price) : c === "used" ? usedRange(part.id) : "£0"));
         if (part && conditionFor(cat.key, part.id) === c) b.classList.add("on");
         b.addEventListener("click", () => { state.conditions[cat.key] = c; update(); });
         cond.appendChild(b);
@@ -345,14 +346,90 @@
   }
   let seenIssues = new Set();
 
+  // ---------- "What can it run?" ----------
+  // Rough tiers from the graphics card's gaming score. Deliberately plain: a guide, not a benchmark.
+  const TIERS = [
+    [2, "Esports and older games at 1080p"],
+    [4, "1080p gaming, high settings"],
+    [6, "1080p max settings, some 1440p"],
+    [9, "1440p gaming, high settings"],
+    [13, "1440p max settings, some 4K"],
+    [18, "4K gaming, high settings"],
+    [Infinity, "4K gaming, max settings"],
+  ];
+  function perfOf(b) {
+    if (b.gpu?.gamingScore != null) {
+      const i = TIERS.findIndex(([max]) => b.gpu.gamingScore <= max);
+      return { level: i + 1, label: TIERS[i][1] };
+    }
+    if (!b.gpu && b.cpu?.integratedGraphics) return { level: 1, label: "Light games only, using the CPU's built-in graphics" };
+    return null;
+  }
+  function renderPerf() {
+    const box = $("perf");
+    const p = perfOf(toBuild(state.ids));
+    box.hidden = !p;
+    if (!p) return;
+    box.innerHTML = "";
+    const meter = el("div", "perf-meter");
+    for (let i = 1; i <= TIERS.length; i++) meter.append(el("span", i <= p.level ? "on" : null));
+    box.append(el("span", "perf-head", "What can it run?"), el("strong", null, p.label), meter);
+  }
+  function pairingIssues() {
+    const b = toBuild(state.ids), out = [];
+    const cs = b.cpu?.gamingScore, gs = b.gpu?.gamingScore;
+    if (cs != null && gs != null) {
+      if ((cs <= 4 && gs >= 10) || (cs <= 6 && gs >= 16)) out.push({ severity: "warning", rule: "cpu-bottleneck",
+        message: `The ${b.cpu.name} will hold back the ${b.gpu.name} in many games.`,
+        why: "The graphics card ends up waiting for the CPU, so you won't get all the performance you paid for. A faster gaming CPU (an X3D chip is best) fixes it." });
+      else if (cs >= 10 && gs <= 6) out.push({ severity: "info", rule: "unbalanced-cpu",
+        message: "Your CPU is much stronger than your graphics card.",
+        why: "For gaming, moving some of the CPU budget to the graphics card usually gives more FPS." });
+    }
+    if (b.gpu?.vramGB != null && b.gpu.vramGB <= 8 && gs >= 5) out.push({ severity: "info", rule: "low-vram",
+      message: `${b.gpu.vramGB}GB of video memory is tight for new games at 1440p.`,
+      why: "Some recent games need lower texture settings with 8GB. 12–16GB is safer for 1440p." });
+    const ram = b.memory.reduce((t, m) => t + (m?.capacityGB || 0), 0);
+    if (b.memory.length && ram && ram < 16) out.push({ severity: "warning", rule: "low-ram",
+      message: `${ram}GB of RAM isn't enough for modern games.`,
+      why: "Games and Windows together need 16GB to run smoothly. Below that you'll get stutters." });
+    return out;
+  }
+
+  // ---------- Share link ----------
+  // The whole build goes in the link itself, so sharing needs no accounts or server.
+  const b64 = { enc: (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+    dec: (s) => JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))))) };
+  let sharedLoaded = false;
+  if (location.hash.startsWith("#build=")) {
+    try {
+      const o = b64.dec(location.hash.slice(7));
+      state.ids = {}; state.conditions = {};
+      for (const cat of CATEGORIES) {
+        const id = resolve(o.i?.[cat.key]);
+        if (id && partOf(cat.key, id)) { state.ids[cat.key] = id; if (o.c?.[cat.key]) state.conditions[cat.key] = o.c[cat.key]; }
+      }
+      sharedLoaded = true;
+    } catch { /* bad link: keep the saved build */ }
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  $("share").addEventListener("click", async () => {
+    const ids = {}, c = {};
+    for (const cat of CATEGORIES) if (state.ids[cat.key]) { ids[cat.key] = state.ids[cat.key]; if (state.conditions[cat.key]) c[cat.key] = state.conditions[cat.key]; }
+    const url = `${location.origin}${location.pathname}#build=${b64.enc({ i: ids, c })}`;
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere to share this build."); }
+    catch { history.replaceState(null, "", url); toast("Copy the link from your address bar to share this build."); }
+  });
+
   // ---------- Summary ----------
   function renderSummary(result) {
-    let low = 0, high = 0, typical = 0, allNew = 0, usedCount = 0, unpriced = 0;
+    let low = 0, high = 0, typical = 0, allNew = 0, usedCount = 0, unpriced = 0, owned = 0;
     for (const cat of CATEGORIES) {
       const id = state.ids[cat.key];
       if (!id) continue;
       const c = conditionFor(cat.key, id);
       if (!c) { unpriced++; continue; }
+      if (c === "owned") { owned++; continue; }
       if (c === "used") { usedCount++; low += usedLow(id); high += usedHigh(id); }
       else { low += priceFor(id, "new"); high += priceFor(id, "new"); }
       typical += priceFor(id, c);
@@ -362,6 +439,7 @@
     $("savings").textContent = [
       usedCount ? "Used prices vary by listing, so this is a typical range." : "",
       allNew - typical >= 5 ? `Buying used saves about ${gbp(allNew - typical)} vs all new.` : "",
+      owned ? `${owned} part${owned > 1 ? "s" : ""} you already own count${owned > 1 ? "" : "s"} as £0.` : "",
       unpriced ? `${unpriced} part${unpriced > 1 ? "s have" : " has"} no live price yet and ${unpriced > 1 ? "aren't" : "isn't"} included.` : "",
     ].filter(Boolean).join(" ");
 
@@ -385,9 +463,12 @@
     $("mb-status").textContent = status.textContent;
     $("mb-status").className = status.className.replace("status", "mb-status");
 
+    renderPerf();
+    $("share").disabled = !picked;
+
     const list = $("issues");
     list.innerHTML = "";
-    const issues = [...result.issues];
+    const issues = [...result.issues, ...pairingIssues()];
     for (const [key, what] of Object.entries(RISKIER_USED)) {
       const id = state.ids[key];
       if (id && conditionFor(key, id) === "used") issues.push({ severity: "info", message: `Buying used ${what}: check the age and ask if it's still under warranty.`, why: "These wear out with use more than other parts." });
@@ -492,6 +573,7 @@
 
   document.body.classList.add("entering");
   update();
+  if (sharedLoaded) toast("Loaded a shared build. Change anything you like.");
   requestAnimationFrame(() => document.body.classList.add("loaded"));
   setTimeout(() => document.body.classList.remove("entering"), 1600);
 })();
