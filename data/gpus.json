@@ -4,5 +4,9 @@
   {"id": "nvidia-rtx4070super-fe", "name": "NVIDIA GeForce RTX 4070 Super Founders Edition", "chipset": "RTX 4070 Super", "vramGB": 12, "lengthMm": 244, "boardPowerW": 220, "recommendedPsuW": 650, "gamingScore": 8},
   {"id": "sapphire-rx7800xt-pulse", "name": "Sapphire Pulse Radeon RX 7800 XT 16GB", "chipset": "RX 7800 XT", "vramGB": 16, "lengthMm": 280, "boardPowerW": 263, "recommendedPsuW": 700, "gamingScore": 8},
   {"id": "nvidia-rtx4090-fe", "name": "NVIDIA GeForce RTX 4090 Founders Edition", "chipset": "RTX 4090", "vramGB": 24, "lengthMm": 304, "boardPowerW": 450, "recommendedPsuW": 850, "gamingScore": 16},
-  {"id": "nvidia-rtx5080-fe", "name": "NVIDIA GeForce RTX 5080 Founders Edition 16GB", "chipset": "RTX 5080", "vramGB": 16, "lengthMm": 304, "boardPowerW": 360, "recommendedPsuW": 850, "gamingScore": 16}
+  {"id": "nvidia-rtx5080-fe", "name": "NVIDIA GeForce RTX 5080 Founders Edition 16GB", "chipset": "RTX 5080", "vramGB": 16, "lengthMm": 304, "boardPowerW": 360, "recommendedPsuW": 850, "gamingScore": 16},
+  {"id": "sapphire-rx9060xt-pulse-16", "name": "Sapphire Pulse Radeon RX 9060 XT 16GB", "chipset": "RX 9060 XT", "vramGB": 16, "lengthMm": 240, "boardPowerW": 170, "recommendedPsuW": 450, "gamingScore": 6},
+  {"id": "sapphire-rx9070xt-pulse", "name": "Sapphire Pulse Radeon RX 9070 XT 16GB", "chipset": "RX 9070 XT", "vramGB": 16, "lengthMm": 320, "boardPowerW": 304, "recommendedPsuW": 750, "gamingScore": 13},
+  {"id": "msi-rtx5060-ventus2x-oc", "name": "MSI GeForce RTX 5060 Ventus 2X OC 8GB", "chipset": "RTX 5060", "vramGB": 8, "lengthMm": 197, "boardPowerW": 145, "recommendedPsuW": 550, "gamingScore": 5},
+  {"id": "nvidia-rtx5070-fe", "name": "NVIDIA GeForce RTX 5070 Founders Edition 12GB", "chipset": "RTX 5070", "vramGB": 12, "lengthMm": 242, "boardPowerW": 250, "recommendedPsuW": 650, "gamingScore": 10}
 ]

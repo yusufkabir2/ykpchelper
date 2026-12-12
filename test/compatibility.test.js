@@ -89,8 +89,8 @@ test("too many sticks / M.2 drives", () => {
 
 test("power estimate is shown and sensible", () => {
   const r = check(good);
-  assert.strictEqual(r.power.estimatedW, 88 + 263 + 6 + 6 + 50);
-  assert.strictEqual(r.power.recommendedPsuW, 700);
+  assert.strictEqual(r.power.estimatedW, 88 + 304 + 6 + 6 + 50);
+  assert.strictEqual(r.power.recommendedPsuW, 750);
 });
 
 test("empty build lists what's missing", () => {
