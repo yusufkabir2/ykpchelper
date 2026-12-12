@@ -91,12 +91,21 @@ function checkBuild(build) {
   // Sizes we couldn't confirm (common for parts from shop feeds)
   const unknown = [];
   if (gpu && pcCase && (gpu.lengthMm == null || pcCase.maxGpuLengthMm == null)) unknown.push("graphics card length");
-  if (cooler && pcCase && (cooler.heightMm == null || pcCase.maxCoolerHeightMm == null)) unknown.push("cooler height");
+  const liquid = cooler?.type === "liquid";
+  if (cooler && pcCase && !liquid && (cooler.heightMm == null || pcCase.maxCoolerHeightMm == null)) unknown.push("cooler height");
+  if (liquid && pcCase && (cooler.radiatorMm == null || pcCase.radiatorSizes == null)) unknown.push("radiator fit");
   if (cooler && cpu && cooler.sockets == null) unknown.push("cooler socket support");
   if (unknown.length) {
     issues.push(issue("info", "unchecked-sizes",
       `We couldn't check: ${unknown.join(", ")}.`,
       "We don't have exact measurements for one of these parts yet. Compare the sizes on the product pages before buying."));
+  }
+
+  // Liquid cooler radiator must have a mounting spot in the case
+  if (liquid && pcCase && cooler.radiatorMm != null && pcCase.radiatorSizes != null && !pcCase.radiatorSizes.includes(cooler.radiatorMm)) {
+    issues.push(issue("error", "radiator-fit",
+      `The ${cooler.name}'s ${cooler.radiatorMm}mm radiator doesn't fit in the ${pcCase.name}.`,
+      `This case has room for ${pcCase.radiatorSizes.length ? pcCase.radiatorSizes.map((r) => r + "mm").join(", ") + " radiators" : "no radiators"}. Pick a smaller liquid cooler, an air cooler, or a bigger case.`));
   }
 
   // GPU length
@@ -112,7 +121,7 @@ function checkBuild(build) {
       `The ${cooler.name} doesn't mount on ${cpu.socket} CPUs.`,
       `This cooler supports ${cooler.sockets.join(", ")} only.`));
   }
-  if (cooler && pcCase && cooler.heightMm != null && pcCase.maxCoolerHeightMm != null && cooler.heightMm > pcCase.maxCoolerHeightMm) {
+  if (cooler && pcCase && !liquid && cooler.heightMm != null && pcCase.maxCoolerHeightMm != null && cooler.heightMm > pcCase.maxCoolerHeightMm) {
     issues.push(issue("error", "cooler-height",
       `The ${cooler.name} is too tall for the ${pcCase.name}.`,
       `The cooler is ${cooler.heightMm}mm tall and the case fits coolers up to ${pcCase.maxCoolerHeightMm}mm, so the side panel won't close.`));

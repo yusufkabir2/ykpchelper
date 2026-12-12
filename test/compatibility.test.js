@@ -97,3 +97,15 @@ test("empty build lists what's missing", () => {
   const r = check({});
   assert.ok(rules(r, "info").includes("missing-parts"));
 });
+
+test("liquid cooler radiator must fit the case", () => {
+  const cpu = { name: "CPU", socket: "AM5", tdpW: 120 };
+  const aio = { name: "AIO 360", type: "liquid", radiatorMm: 360, heightMm: null, sockets: ["AM5"] };
+  const small = { name: "Small case", supportedFormFactors: ["Micro-ATX"], maxCoolerHeightMm: 150, radiatorSizes: [120, 240] };
+  const big = { ...small, name: "Big case", radiatorSizes: [240, 360] };
+  const { checkBuild } = require("../src/compatibility");
+  assert.ok(checkBuild({ cpu, cooler: aio, case: small }).issues.some((i) => i.rule === "radiator-fit"));
+  const ok = checkBuild({ cpu, cooler: aio, case: big }).issues;
+  assert.ok(!ok.some((i) => ["radiator-fit", "cooler-height"].includes(i.rule)));
+  assert.ok(!ok.some((i) => i.rule === "unchecked-sizes"));
+});

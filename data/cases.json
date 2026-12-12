@@ -1,6 +1,12 @@
 [
-  {"id":"nzxt-h5-flow","name":"NZXT H5 Flow","supportedFormFactors":["ATX","Micro-ATX","Mini-ITX"],"maxGpuLengthMm":365,"maxCoolerHeightMm":165,"psuFormFactors":["ATX"]},
-  {"id":"lian-li-lancool-216","name":"Lian Li Lancool 216","supportedFormFactors":["E-ATX","ATX","Micro-ATX","Mini-ITX"],"maxGpuLengthMm":392,"maxCoolerHeightMm":180,"psuFormFactors":["ATX"]},
-  {"id":"cm-masterbox-q300l","name":"Cooler Master MasterBox Q300L","supportedFormFactors":["Micro-ATX","Mini-ITX"],"maxGpuLengthMm":360,"maxCoolerHeightMm":159,"psuFormFactors":["ATX"]},
-  {"id":"fractal-terra","name":"Fractal Design Terra","supportedFormFactors":["Mini-ITX"],"maxGpuLengthMm":322,"maxCoolerHeightMm":77,"psuFormFactors":["SFX"]}
+  {"id": "nzxt-h5-flow", "name": "NZXT H5 Flow", "supportedFormFactors": ["ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 365, "maxCoolerHeightMm": 165, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 140, 240, 280]},
+  {"id": "lian-li-lancool-216", "name": "Lian Li Lancool 216", "supportedFormFactors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 392, "maxCoolerHeightMm": 180, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 140, 240, 280, 360]},
+  {"id": "cm-masterbox-q300l", "name": "Cooler Master MasterBox Q300L", "supportedFormFactors": ["Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 360, "maxCoolerHeightMm": 159, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 240]},
+  {"id": "fractal-terra", "name": "Fractal Design Terra", "supportedFormFactors": ["Mini-ITX"], "maxGpuLengthMm": 322, "maxCoolerHeightMm": 77, "psuFormFactors": ["SFX"], "radiatorSizes": [120]},
+  {"id": "corsair-4000d-airflow", "name": "Corsair 4000D Airflow", "supportedFormFactors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 360, "maxCoolerHeightMm": 170, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 140, 240, 280, 360]},
+  {"id": "fractal-north", "name": "Fractal Design North", "supportedFormFactors": ["ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 355, "maxCoolerHeightMm": 145, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 140, 240, 280, 360]},
+  {"id": "phanteks-xt-pro-ultra", "name": "Phanteks XT Pro Ultra", "supportedFormFactors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 415, "maxCoolerHeightMm": 184, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 240, 360]},
+  {"id": "montech-air-903-max", "name": "Montech AIR 903 MAX", "supportedFormFactors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 400, "maxCoolerHeightMm": 180, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 140, 240, 280, 360]},
+  {"id": "lian-li-o11-dynamic-evo", "name": "Lian Li O11 Dynamic EVO", "supportedFormFactors": ["E-ATX", "ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 426, "maxCoolerHeightMm": 167, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 240, 280, 360]},
+  {"id": "nzxt-h6-flow", "name": "NZXT H6 Flow", "supportedFormFactors": ["ATX", "Micro-ATX", "Mini-ITX"], "maxGpuLengthMm": 365, "maxCoolerHeightMm": 163, "psuFormFactors": ["ATX"], "radiatorSizes": [120, 240, 360]}
 ]

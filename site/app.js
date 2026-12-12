@@ -33,8 +33,8 @@
       specs: (p) => [p.chipset, p.vramGB && `${p.vramGB}GB`, p.lengthMm && `${p.lengthMm}mm long`, p.boardPowerW && `${p.boardPowerW}W`],
       fields: { lengthMm: "Length (mm)", boardPowerW: "Power (W)", vramGB: "VRAM (GB)" } },
     { key: "cooler", data: "coolers", label: "CPU cooler", help: "Keeps the CPU from overheating",
-      specs: (p) => [p.heightMm && `${p.heightMm}mm tall`, p.sockets && `fits ${p.sockets.join(", ")}`, p.maxTdpW && `up to ${p.maxTdpW}W`],
-      fields: { heightMm: "Height (mm)", sockets: "Sockets", maxTdpW: "Cooling capacity (W)" } },
+      specs: (p) => [p.type === "liquid" ? `liquid, ${p.radiatorMm ?? "?"}mm radiator` : p.heightMm && `${p.heightMm}mm tall`, p.sockets && `fits ${p.sockets.join(", ")}`, p.maxTdpW && `up to ${p.maxTdpW}W`],
+      fields: { heightMm: "Height (mm)", radiatorMm: "Radiator size (mm)", sockets: "Sockets", maxTdpW: "Cooling capacity (W)" } },
     { key: "storage", data: "storage", label: "Storage (SSD)", help: "Where your games and files live",
       specs: (p) => [p.interface, p.capacityGB && (p.capacityGB >= 1000 ? p.capacityGB / 1000 + "TB" : p.capacityGB + "GB")],
       fields: { interface: "Connection", capacityGB: "Capacity (GB)" } },
@@ -42,8 +42,8 @@
       specs: (p) => [p.wattage && `${p.wattage}W`, p.formFactor, p.efficiency],
       fields: { wattage: "Wattage", formFactor: "Size", efficiency: "Efficiency" } },
     { key: "case", data: "cases", label: "Case", help: "Holds it all",
-      specs: (p) => [p.supportedFormFactors && `fits ${p.supportedFormFactors.join(", ")}`, p.maxGpuLengthMm && `GPU up to ${p.maxGpuLengthMm}mm`, p.maxCoolerHeightMm && `cooler up to ${p.maxCoolerHeightMm}mm`],
-      fields: { supportedFormFactors: "Motherboard sizes", maxGpuLengthMm: "Max GPU length (mm)", maxCoolerHeightMm: "Max cooler height (mm)", psuFormFactors: "PSU size" } },
+      specs: (p) => [p.supportedFormFactors && `fits ${p.supportedFormFactors.join(", ")}`, p.maxGpuLengthMm && `GPU up to ${p.maxGpuLengthMm}mm`, p.maxCoolerHeightMm && `cooler up to ${p.maxCoolerHeightMm}mm`, p.radiatorSizes && (p.radiatorSizes.length ? `radiators ${p.radiatorSizes.join("/")}mm` : "no radiators")],
+      fields: { supportedFormFactors: "Motherboard sizes", maxGpuLengthMm: "Max GPU length (mm)", maxCoolerHeightMm: "Max cooler height (mm)", psuFormFactors: "PSU size", radiatorSizes: "Radiator sizes (mm)" } },
   ];
   // Beginner help for each part. Kept short: what it does, what to check, how much of the budget.
   const GUIDES = {
@@ -60,7 +60,7 @@
       check: ["More VRAM (8GB, 12GB, 16GB) helps at higher resolutions.", "Check the length fits your case.", "Bigger cards need bigger power supplies. Watch the power bar."],
       spend: "Usually 35–45% of a gaming budget. Used cards are often great value." },
     cooler: { what: "Keeps the CPU from overheating. Some CPUs come with one in the box.",
-      check: ["Must support your CPU's socket.", "Tall air coolers need a case with enough room.", "Powerful CPUs (like X3D or K chips) need a decent cooler."],
+      check: ["Must support your CPU's socket.", "Tall air coolers need a case with enough room.", "Powerful CPUs (like X3D or K chips) need a decent cooler.", "Liquid coolers (AIOs) need a radiator spot in the case. We check the size for you."],
       spend: "A good air cooler costs £25–£40 and is enough for most builds." },
     storage: { what: "Where Windows, games and files live. SSDs are much faster than old hard drives.",
       check: ["NVMe M.2 drives are fastest and plug straight into the motherboard.", "1TB is a good start; modern games are big.", "SATA SSDs are fine for extra space."],
@@ -571,6 +571,11 @@
     toast.timer = setTimeout(() => (t.hidden = true), 2500);
   }
 
+  // Privacy notice: shown once. Adverts later will need a proper consent tool instead.
+  if (!store.get("pcb-notice-ok", false)) {
+    $("consent").hidden = false;
+    $("consent-ok").addEventListener("click", () => { store.set("pcb-notice-ok", true); $("consent").hidden = true; });
+  }
   document.body.classList.add("entering");
   update();
   if (sharedLoaded) toast("Loaded a shared build. Change anything you like.");

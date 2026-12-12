@@ -2,5 +2,9 @@
   {"id": "thermalright-pa120se", "name": "Thermalright Peerless Assassin 120 SE", "type": "air", "heightMm": 155, "sockets": ["AM4", "AM5", "LGA1700", "LGA1851"], "maxTdpW": 245},
   {"id": "noctua-nh-d15", "name": "Noctua NH-D15", "type": "air", "heightMm": 165, "sockets": ["AM4", "AM5", "LGA1700", "LGA1851"], "maxTdpW": 250},
   {"id": "arctic-freezer-36", "name": "Arctic Freezer 36", "type": "air", "heightMm": 159, "sockets": ["AM4", "AM5", "LGA1700", "LGA1851"], "maxTdpW": 200},
-  {"id": "noctua-nh-l9a-am5", "name": "Noctua NH-L9a-AM5 (low profile)", "type": "air", "heightMm": 37, "sockets": ["AM5"], "maxTdpW": 65}
+  {"id": "noctua-nh-l9a-am5", "name": "Noctua NH-L9a-AM5 (low profile)", "type": "air", "heightMm": 37, "sockets": ["AM5"], "maxTdpW": 65},
+  {"id": "thermalright-phantom-spirit-120-se", "name": "Thermalright Phantom Spirit 120 SE", "type": "air", "heightMm": 154, "sockets": ["AM4", "AM5", "LGA1700", "LGA1851"], "maxTdpW": null},
+  {"id": "deepcool-ak400", "name": "DeepCool AK400", "type": "air", "heightMm": 155, "sockets": ["AM4", "AM5", "LGA1700", "LGA1851"], "maxTdpW": 220},
+  {"id": "arctic-lf3-pro-360", "name": "Arctic Liquid Freezer III Pro 360 (liquid)", "type": "liquid", "radiatorMm": 360, "heightMm": null, "sockets": ["AM5", "LGA1700", "LGA1851"], "maxTdpW": null},
+  {"id": "arctic-lf3-pro-240", "name": "Arctic Liquid Freezer III Pro 240 (liquid)", "type": "liquid", "radiatorMm": 240, "heightMm": null, "sockets": ["AM5", "LGA1700", "LGA1851"], "maxTdpW": null}
 ]

@@ -2,5 +2,13 @@
   {"id": "samsung-990-pro-1tb", "name": "Samsung 990 Pro 1TB NVMe", "interface": "M.2", "capacityGB": 1000},
   {"id": "wd-blue-sn580-1tb", "name": "WD Blue SN580 1TB NVMe", "interface": "M.2", "capacityGB": 1000},
   {"id": "crucial-mx500-1tb", "name": "Crucial MX500 1TB SATA SSD", "interface": "SATA", "capacityGB": 1000},
-  {"id": "samsung-990-pro-2tb", "name": "Samsung 990 Pro 2TB NVMe", "interface": "M.2", "capacityGB": 2000}
+  {"id": "samsung-990-pro-2tb", "name": "Samsung 990 Pro 2TB NVMe", "interface": "M.2", "capacityGB": 2000},
+  {"id": "samsung-990-pro-4tb", "name": "Samsung 990 Pro 4TB NVMe", "interface": "M.2", "capacityGB": 4000},
+  {"id": "wd-black-sn850x-1tb", "name": "WD Black SN850X 1TB NVMe", "interface": "M.2", "capacityGB": 1000},
+  {"id": "wd-black-sn850x-2tb", "name": "WD Black SN850X 2TB NVMe", "interface": "M.2", "capacityGB": 2000},
+  {"id": "crucial-p3-plus-1tb", "name": "Crucial P3 Plus 1TB NVMe", "interface": "M.2", "capacityGB": 1000},
+  {"id": "crucial-p3-plus-2tb", "name": "Crucial P3 Plus 2TB NVMe", "interface": "M.2", "capacityGB": 2000},
+  {"id": "kingston-nv3-1tb", "name": "Kingston NV3 1TB NVMe", "interface": "M.2", "capacityGB": 1000},
+  {"id": "kingston-nv3-2tb", "name": "Kingston NV3 2TB NVMe", "interface": "M.2", "capacityGB": 2000},
+  {"id": "samsung-870-evo-1tb", "name": "Samsung 870 EVO 1TB SATA SSD", "interface": "SATA", "capacityGB": 1000}
 ]

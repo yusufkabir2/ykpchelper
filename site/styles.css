@@ -317,3 +317,20 @@ button.share:disabled { opacity: .45; cursor: default; transform: none; box-shad
 .perf-meter span.on:nth-child(3) { background-position: 33% 0; } .perf-meter span.on:nth-child(4) { background-position: 50% 0; }
 .perf-meter span.on:nth-child(5) { background-position: 66% 0; } .perf-meter span.on:nth-child(6) { background-position: 83% 0; }
 .perf-meter span.on:nth-child(7) { background-position: 100% 0; }
+
+/* ---------- Footer, privacy notice, legal page ---------- */
+.site-foot { max-width: 1200px; margin: 0 auto; padding: 8px 24px 40px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.site-foot a { color: var(--pink-d); }
+.consent { position: fixed; left: 10px; right: 10px; bottom: 20px; margin: 0 auto; z-index: 28; max-width: 560px;
+  display: flex; gap: 14px; align-items: center; padding: 12px 14px 12px 18px; border-radius: 16px; background: var(--card);
+  border: 1px solid var(--line); box-shadow: 0 20px 50px -18px rgba(18, 22, 34, .35), var(--glow-p); animation: rise .5s var(--ease) .6s both; }
+.consent[hidden] { display: none; }
+.consent p { margin: 0; font-size: 14px; flex: 1; }
+.consent a { color: var(--pink-d); }
+.consent button { padding: 8px 18px; flex: none; }
+.legal { max-width: 760px; }
+.legal h1 { font-size: clamp(28px, 4vw, 40px); }
+.legal h2 { font-size: 20px; margin: 28px 0 8px; }
+.legal p, .legal li { color: #2b3142; }
+.legal a { color: var(--pink-d); }
+@media (max-width: 900px) { .consent { bottom: 84px; } .site-foot { padding-bottom: 100px; } }

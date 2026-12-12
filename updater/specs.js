@@ -237,7 +237,9 @@ function parseCooler(title) {
   if (/1700/.test(title)) sockets.push("LGA1700");
   if (/1851/.test(title)) sockets.push("LGA1851");
   const h = title.match(/(\d{2,3})\s*mm\s*(?:tall|height)/i);
-  return { type: /AIO|liquid|water/i.test(title) ? "liquid" : "air", heightMm: h ? Number(h[1]) : null,
+  const liquid = /AIO|liquid|water/i.test(title);
+  const rad = liquid ? title.match(/\b(120|140|240|280|360|420)\s*(?:mm)?\b/) : null;
+  return { type: liquid ? "liquid" : "air", heightMm: liquid ? null : h ? Number(h[1]) : null, radiatorMm: rad ? Number(rad[1]) : null,
     sockets: sockets.length ? sockets : null, maxTdpW: null };
 }
 
