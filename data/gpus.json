@@ -1,52 +1,8 @@
 [
- {
-  "id": "msi-rtx4060-ventus2x",
-  "name": "MSI GeForce RTX 4060 Ventus 2X 8GB",
-  "chipset": "RTX 4060",
-  "vramGB": 8,
-  "lengthMm": 199,
-  "boardPowerW": 115,
-  "recommendedPsuW": 550,
-  "gamingScore": 4
- },
- {
-  "id": "sapphire-rx7600-pulse",
-  "name": "Sapphire Pulse Radeon RX 7600 8GB",
-  "chipset": "RX 7600",
-  "vramGB": 8,
-  "lengthMm": 240,
-  "boardPowerW": 165,
-  "recommendedPsuW": 550,
-  "gamingScore": 4
- },
- {
-  "id": "nvidia-rtx4070super-fe",
-  "name": "NVIDIA GeForce RTX 4070 Super Founders Edition",
-  "chipset": "RTX 4070 Super",
-  "vramGB": 12,
-  "lengthMm": 244,
-  "boardPowerW": 220,
-  "recommendedPsuW": 650,
-  "gamingScore": 8
- },
- {
-  "id": "sapphire-rx7800xt-pulse",
-  "name": "Sapphire Pulse Radeon RX 7800 XT 16GB",
-  "chipset": "RX 7800 XT",
-  "vramGB": 16,
-  "lengthMm": 280,
-  "boardPowerW": 263,
-  "recommendedPsuW": 700,
-  "gamingScore": 8
- },
- {
-  "id": "nvidia-rtx4090-fe",
-  "name": "NVIDIA GeForce RTX 4090 Founders Edition",
-  "chipset": "RTX 4090",
-  "vramGB": 24,
-  "lengthMm": 304,
-  "boardPowerW": 450,
-  "recommendedPsuW": 850,
-  "gamingScore": 16
- }
+  {"id": "msi-rtx4060-ventus2x", "name": "MSI GeForce RTX 4060 Ventus 2X 8GB", "chipset": "RTX 4060", "vramGB": 8, "lengthMm": 199, "boardPowerW": 115, "recommendedPsuW": 550, "gamingScore": 4},
+  {"id": "sapphire-rx7600-pulse", "name": "Sapphire Pulse Radeon RX 7600 8GB", "chipset": "RX 7600", "vramGB": 8, "lengthMm": 240, "boardPowerW": 165, "recommendedPsuW": 550, "gamingScore": 4},
+  {"id": "nvidia-rtx4070super-fe", "name": "NVIDIA GeForce RTX 4070 Super Founders Edition", "chipset": "RTX 4070 Super", "vramGB": 12, "lengthMm": 244, "boardPowerW": 220, "recommendedPsuW": 650, "gamingScore": 8},
+  {"id": "sapphire-rx7800xt-pulse", "name": "Sapphire Pulse Radeon RX 7800 XT 16GB", "chipset": "RX 7800 XT", "vramGB": 16, "lengthMm": 280, "boardPowerW": 263, "recommendedPsuW": 700, "gamingScore": 8},
+  {"id": "nvidia-rtx4090-fe", "name": "NVIDIA GeForce RTX 4090 Founders Edition", "chipset": "RTX 4090", "vramGB": 24, "lengthMm": 304, "boardPowerW": 450, "recommendedPsuW": 850, "gamingScore": 16},
+  {"id": "nvidia-rtx5080-fe", "name": "NVIDIA GeForce RTX 5080 Founders Edition 16GB", "chipset": "RTX 5080", "vramGB": 16, "lengthMm": 304, "boardPowerW": 360, "recommendedPsuW": 850, "gamingScore": 16}
 ]
