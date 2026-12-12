@@ -111,8 +111,18 @@ async function main() {
   if (ebay) addEbay(catalog, ebay, used);
 
   const parts = finish(catalog);
-  const result = { updatedAt: new Date().toISOString(), live: { ebay: !!ebay, shops: !!awin }, parts, used };
-  fs.writeFileSync(path.join(DATA, "catalog.json"), JSON.stringify(result));
+  // Only write when prices or parts actually changed, so the site isn't redeployed for nothing.
+  const file = path.join(DATA, "catalog.json");
+  const live = { ebay: !!ebay, shops: !!awin };
+  try {
+    const old = JSON.parse(fs.readFileSync(file, "utf8"));
+    if (JSON.stringify({ live: old.live, parts: old.parts, used: old.used }) === JSON.stringify({ live, parts, used })) {
+      log("No changes since the last update");
+      return;
+    }
+  } catch { /* first run */ }
+  const result = { updatedAt: new Date().toISOString(), live, parts, used };
+  fs.writeFileSync(file, JSON.stringify(result));
   const counts = Object.entries(parts).map(([c, l]) => `${c} ${l.length}`).join(", ");
   log(`Wrote data/catalog.json: ${counts}; ${Object.keys(used).length} used price ranges`);
 }
