@@ -4,6 +4,8 @@
 const S = require("../specs");
 
 const MARKETPLACE = process.env.EBAY_MARKETPLACE || "EBAY_GB";
+// eBay Partner Network / Ambassador campaign id (not a secret: it appears in every affiliate link).
+const EBAY_CAMPAIGN_ID = process.env.EBAY_CAMPAIGN_ID || "5339280407";
 // eBay category ids (shared by eBay UK and US for these computer components).
 const CATEGORY_IDS = { cpus: "164", gpus: "27386", memory: "170083", motherboards: "1244", psus: "42017", storage: "175669" };
 const CONDITION = { new: "1000", used: "3000" };
@@ -27,14 +29,17 @@ async function search(token, { query, category, condition, limit = 200 }) {
   url.searchParams.set("category_ids", CATEGORY_IDS[category]);
   url.searchParams.set("filter", filter);
   url.searchParams.set("limit", String(limit));
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": MARKETPLACE } });
+  // With our affiliate campaign id, eBay returns tracked links (itemAffiliateWebUrl) that earn commission.
+  const headers = { Authorization: `Bearer ${token}`, "X-EBAY-C-MARKETPLACE-ID": MARKETPLACE };
+  if (EBAY_CAMPAIGN_ID) headers["X-EBAY-C-ENDUSERCTX"] = `affiliateCampaignId=${EBAY_CAMPAIGN_ID}`;
+  const res = await fetch(url, { headers });
   if (res.status === 429) throw new Error("eBay daily limit reached");
   if (!res.ok) throw new Error(`eBay search failed for "${query}": ${res.status}`);
   const data = await res.json();
   return (data.itemSummaries || []).filter((i) => i.price?.currency === "GBP").map((i) => ({
     title: i.title, price: Number(i.price.value),
     shipping: Number(i.shippingOptions?.[0]?.shippingCost?.value || 0),
-    url: i.itemWebUrl, condition, source: "eBay", image: i.thumbnailImages?.[0]?.imageUrl || i.image?.imageUrl || null,
+    url: i.itemAffiliateWebUrl || i.itemWebUrl, condition, source: "eBay", image: i.thumbnailImages?.[0]?.imageUrl || i.image?.imageUrl || null,
   }));
 }
 

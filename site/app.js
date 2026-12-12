@@ -310,7 +310,10 @@
   // Search links for places without a price feed. Amazon links carry our Associates tag once we have one,
   // which is how we earn the sales Amazon requires before it gives live price access.
   const AMAZON_TAG = ""; // e.g. "pcbuilder-21" once the Amazon Associates UK account is approved
+  // eBay affiliate (Partner Network / Ambassador) tracking for the UK site. campid is our campaign.
+  const EBAY_AFF = "mkcid=1&mkrid=710-53481-19255-0&siteid=3&campid=5339280407&toolid=10001&mkevt=1";
   const SEARCH_SITES = [
+    ["eBay", (q) => `https://www.ebay.co.uk/sch/i.html?_nkw=${q}&${EBAY_AFF}`],
     ["Amazon", (q) => `https://www.amazon.co.uk/s?k=${q}${AMAZON_TAG ? `&tag=${AMAZON_TAG}` : ""}`],
     ["Facebook Marketplace", (q) => `https://www.facebook.com/marketplace/search/?query=${q}`],
     ["Vinted", (q) => `https://www.vinted.co.uk/catalog?search_text=${q}`],
