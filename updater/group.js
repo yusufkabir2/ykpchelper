@@ -84,8 +84,8 @@ function groupListings(category, listings) {
     const stats = priceStats(g.listings);
     const cheapest = [...g.listings].sort((a, b) => (a.price + (a.shipping || 0)) - (b.price + (b.shipping || 0)))
       .filter((l) => l.price + (l.shipping || 0) >= stats.low * 0.6).slice(0, 5)
-      .map(({ title, price, shipping, url, source }) => ({ title, price: Math.round((price + (shipping || 0)) * 100) / 100, url, source }));
-    out.push({ key: g.key, name: g.name, specs: g.specs, stats, listings: cheapest });
+      .map(({ title, price, shipping, url, source, image }) => ({ title, price: Math.round((price + (shipping || 0)) * 100) / 100, url, source, image: image || null }));
+    out.push({ key: g.key, name: g.name, specs: g.specs, stats, listings: cheapest, image: cheapest.find((l) => l.image)?.image || null });
   }
   return out;
 }

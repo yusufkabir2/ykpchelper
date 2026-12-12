@@ -34,7 +34,7 @@ async function search(token, { query, category, condition, limit = 200 }) {
   return (data.itemSummaries || []).filter((i) => i.price?.currency === "GBP").map((i) => ({
     title: i.title, price: Number(i.price.value),
     shipping: Number(i.shippingOptions?.[0]?.shippingCost?.value || 0),
-    url: i.itemWebUrl, condition, source: "eBay",
+    url: i.itemWebUrl, condition, source: "eBay", image: i.thumbnailImages?.[0]?.imageUrl || i.image?.imageUrl || null,
   }));
 }
 

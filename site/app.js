@@ -45,6 +45,58 @@
       specs: (p) => [p.supportedFormFactors && `fits ${p.supportedFormFactors.join(", ")}`, p.maxGpuLengthMm && `GPU up to ${p.maxGpuLengthMm}mm`, p.maxCoolerHeightMm && `cooler up to ${p.maxCoolerHeightMm}mm`],
       fields: { supportedFormFactors: "Motherboard sizes", maxGpuLengthMm: "Max GPU length (mm)", maxCoolerHeightMm: "Max cooler height (mm)", psuFormFactors: "PSU size" } },
   ];
+  // Beginner help for each part. Kept short: what it does, what to check, how much of the budget.
+  const GUIDES = {
+    cpu: { what: "The processor runs everything: games, Windows, apps. For gaming it matters less than the graphics card.",
+      check: ["Socket (like AM5 or LGA1700) must match the motherboard. We check this for you.", "\"X3D\" AMD chips are the best for gaming.", "Intel CPUs ending in F and some AMD ones have no built-in graphics, so you need a graphics card."],
+      spend: "Usually about 15–20% of a gaming budget." },
+    motherboard: { what: "The board everything plugs into. It decides which CPUs, memory and size of case you can use.",
+      check: ["Same socket as your CPU.", "Size: ATX is full size, Micro-ATX is smaller, Mini-ITX is tiny and needs a small-case-friendly build.", "DDR4 or DDR5 memory. Boards only take one type."],
+      spend: "A basic board is fine for most people. Expensive boards rarely make games faster." },
+    memory: { what: "RAM is short-term memory. Too little makes games stutter.",
+      check: ["16GB is the minimum for gaming, 32GB is comfortable.", "Buy one kit of 2 sticks rather than mixing kits.", "DDR4 or DDR5 must match the motherboard."],
+      spend: "RAM prices are very high right now, so 16GB plus an upgrade later is a sensible way to save." },
+    gpu: { what: "The graphics card draws your games. It's the biggest factor in gaming performance.",
+      check: ["More VRAM (8GB, 12GB, 16GB) helps at higher resolutions.", "Check the length fits your case.", "Bigger cards need bigger power supplies. Watch the power bar."],
+      spend: "Usually 35–45% of a gaming budget. Used cards are often great value." },
+    cooler: { what: "Keeps the CPU from overheating. Some CPUs come with one in the box.",
+      check: ["Must support your CPU's socket.", "Tall air coolers need a case with enough room.", "Powerful CPUs (like X3D or K chips) need a decent cooler."],
+      spend: "A good air cooler costs £25–£40 and is enough for most builds." },
+    storage: { what: "Where Windows, games and files live. SSDs are much faster than old hard drives.",
+      check: ["NVMe M.2 drives are fastest and plug straight into the motherboard.", "1TB is a good start; modern games are big.", "SATA SSDs are fine for extra space."],
+      spend: "Better bought new: used SSDs wear out over time." },
+    psu: { what: "The power supply powers every part. A bad one can damage your PC.",
+      check: ["Enough watts for your build. We show a recommendation.", "80+ Bronze or better; Gold is a great choice.", "Most cases take ATX size; small cases may need SFX."],
+      spend: "Don't go cheap here, and buy new if you can." },
+    case: { what: "The box that holds everything. Mostly about size, airflow and looks.",
+      check: ["Must fit your motherboard size.", "Check the max graphics card length and cooler height.", "Mesh fronts keep things cooler and quieter."],
+      spend: "A £50–£90 case with good airflow is plenty. Used cases are cheap and low risk." },
+  };
+  let openGuide = null;
+
+  // Simple line drawings of each part, shown when there's no product photo yet.
+  const ICON_PATHS = {
+    cpu: '<rect x="14" y="14" width="36" height="36" rx="4"/><rect x="23" y="23" width="18" height="18" rx="2"/><path d="M22 6v8M32 6v8M42 6v8M22 50v8M32 50v8M42 50v8M6 22h8M6 32h8M6 42h8M50 22h8M50 32h8M50 42h8"/>',
+    motherboard: '<rect x="6" y="6" width="52" height="52" rx="4"/><rect x="14" y="14" width="16" height="16" rx="2"/><path d="M38 12v22M44 12v22M14 42h36M14 49h24"/><circle cx="48" cy="48" r="3"/>',
+    memory: '<rect x="4" y="22" width="56" height="18" rx="2"/><path d="M10 28h6v6h-6zM20 28h6v6h-6zM30 28h6v6h-6zM40 28h6v6h-6z"/><path d="M8 40v6M14 40v6M20 40v6M26 40v6M38 40v6M44 40v6M50 40v6M56 40v6"/>',
+    gpu: '<rect x="4" y="16" width="56" height="28" rx="4"/><circle cx="20" cy="30" r="9"/><circle cx="44" cy="30" r="9"/><path d="M20 23v14M13 30h14M44 23v14M37 30h14"/><path d="M10 44v6h20v-6"/>',
+    cooler: '<rect x="12" y="6" width="40" height="40" rx="4"/><circle cx="32" cy="26" r="13"/><path d="M32 13v26M19 26h26"/><path d="M20 46v10M28 46v10M36 46v10M44 46v10"/>',
+    storage: '<rect x="4" y="22" width="56" height="20" rx="3"/><rect x="10" y="27" width="14" height="10" rx="1"/><rect x="28" y="27" width="10" height="10" rx="1"/><path d="M48 26v12M52 26v12"/>',
+    psu: '<rect x="6" y="12" width="52" height="40" rx="4"/><circle cx="26" cy="32" r="12"/><path d="M26 22v20M16 32h20"/><path d="M44 22h8M44 28h8M44 34h8"/>',
+    case: '<rect x="14" y="4" width="36" height="56" rx="4"/><rect x="20" y="10" width="24" height="30" rx="2"/><circle cx="32" cy="50" r="4"/>',
+  };
+  function partVisual(catKey, part, size = "md") {
+    const box = el("span", `pv pv-${size}${part ? "" : " pv-empty"}`);
+    const icon = () => { box.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[catKey]}</svg>`; };
+    if (part?.image) {
+      const img = el("img");
+      img.src = part.image; img.alt = part.name; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", icon);
+      box.appendChild(img);
+    } else icon();
+    return box;
+  }
+
   const RISKIER_USED = { psu: "power supplies", storage: "SSDs" };
   const EXAMPLES = { cpu: "9800X3D", gpu: "RTX 3070", memory: "DDR5 32GB", motherboard: "B650", psu: "850W", storage: "2TB", case: "ATX", cooler: "Noctua" };
   const specText = (cat, p) => cat.specs(p).filter(Boolean).join(" · ");
@@ -56,6 +108,8 @@
   const state = store.get("pcb-build", null) || { ids: {}, conditions: {} };
   for (const k of Object.keys(state.ids)) state.ids[k] = resolve(state.ids[k]);
   let openPicker = null;
+  let justPicked = null; // row to highlight after choosing a part
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -148,8 +202,8 @@
         const n = priceFor(p.id, "new"), u = usedRange(p.id);
         right.append(el("span", null, n != null ? `${gbp(n)} new` : "–"), el("small", null, u ? `${u} used` : "no used price yet"));
         if (!fits(p)) left.append(el("em", "nofit", "✖ Won't fit your build"));
-        btn.append(left, right);
-        btn.addEventListener("click", () => { state.ids[cat.key] = p.id; openPicker = null; update(); });
+        btn.append(partVisual(cat.key, p, "sm"), left, right);
+        btn.addEventListener("click", () => { state.ids[cat.key] = p.id; openPicker = null; justPicked = cat.key; update(); });
         li.appendChild(btn);
         list.appendChild(li);
       }
@@ -168,11 +222,16 @@
       const row = el("div", "row");
       const part = state.ids[cat.key] && partOf(cat.key, state.ids[cat.key]);
       if (part && errorText.includes(part.name)) row.classList.add("has-error");
+      if (justPicked === cat.key) row.classList.add("picked");
 
       const label = el("div", "row-label");
       label.append(el("strong", null, cat.label), el("small", null, cat.help));
+      const helpBtn = el("button", "link help-btn", openGuide === cat.key ? "Hide help" : "What is this?");
+      helpBtn.addEventListener("click", () => { openGuide = openGuide === cat.key ? null : cat.key; update(); });
+      label.appendChild(helpBtn);
 
       const middle = el("div", "row-main");
+      row.appendChild(partVisual(cat.key, part));
       if (part) {
         middle.append(el("div", "part-name", part.name));
         const specs = el("div", "specs", specText(cat, part));
@@ -206,8 +265,18 @@
       }
       const side = el("div", "row-side");
       side.append(cond, actions);
-      row.append(label, middle, side);
+      row.prepend(label);
+      row.append(middle, side);
       rows.appendChild(row);
+      if (openGuide === cat.key) {
+        const g = GUIDES[cat.key];
+        const box = el("div", "guide");
+        box.append(el("p", null, g.what));
+        const ul = el("ul");
+        for (const c of g.check) ul.append(el("li", null, c));
+        box.append(el("strong", null, "What to check"), ul, el("p", "muted", g.spend));
+        rows.appendChild(box);
+      }
       if (openPicker === cat.key) renderPicker(cat, rows);
     }
   }
@@ -259,6 +328,23 @@
     return line;
   }
 
+  // Counts the total up or down smoothly instead of jumping.
+  let shown = { low: 0, high: 0 }, tweenId = 0;
+  function tweenTotal(low, high) {
+    const fmt = (a, b) => (Math.round(a) === Math.round(b) ? gbp(a) : `${gbp(a)}–${gbp(b)}`);
+    const from = { ...shown }, id = ++tweenId, start = performance.now(), dur = reduceMotion ? 0 : 450;
+    const step = (now) => {
+      if (id !== tweenId) return;
+      const t = dur ? Math.min(1, (now - start) / dur) : 1, e = 1 - (1 - t) ** 3;
+      const a = from.low + (low - from.low) * e, b = from.high + (high - from.high) * e;
+      $("total").textContent = fmt(a, b);
+      $("mb-total").textContent = fmt(a, b);
+      if (t < 1) requestAnimationFrame(step); else shown = { low, high };
+    };
+    requestAnimationFrame(step);
+  }
+  let seenIssues = new Set();
+
   // ---------- Summary ----------
   function renderSummary(result) {
     let low = 0, high = 0, typical = 0, allNew = 0, usedCount = 0, unpriced = 0;
@@ -272,7 +358,7 @@
       typical += priceFor(id, c);
       allNew += priceFor(id, "new") ?? priceFor(id, c);
     }
-    $("total").textContent = low === high ? gbp(low) : `${gbp(low)}–${gbp(high)}`;
+    tweenTotal(low, high);
     $("savings").textContent = [
       usedCount ? "Used prices vary by listing, so this is a typical range." : "",
       allNew - typical >= 5 ? `Buying used saves about ${gbp(allNew - typical)} vs all new.` : "",
@@ -296,6 +382,9 @@
     bar.style.background = !psu ? "var(--line)" : estimatedW > psu.wattage ? "var(--bad)" : psu.wattage < recommendedPsuW ? "var(--warn)" : "var(--ok)";
     $("power-note").textContent = estimatedW > 50 ? `We recommend a ${recommendedPsuW}W or bigger power supply.` : "";
 
+    $("mb-status").textContent = status.textContent;
+    $("mb-status").className = status.className.replace("status", "mb-status");
+
     const list = $("issues");
     list.innerHTML = "";
     const issues = [...result.issues];
@@ -305,11 +394,15 @@
     }
     const order = { error: 0, warning: 1, info: 2 };
     issues.sort((a, b) => order[a.severity] - order[b.severity]);
+    const nowSeen = new Set();
     for (const i of issues) {
       const li = el("li", i.severity);
+      nowSeen.add(i.message);
+      if (!seenIssues.has(i.message)) li.classList.add("enter");
       li.append(el("strong", null, i.message), el("p", null, i.why));
       list.appendChild(li);
     }
+    seenIssues = nowSeen;
   }
 
   function update() {
@@ -317,6 +410,7 @@
     const result = checkBuild(toBuild(state.ids));
     renderRows(result);
     renderSummary(result);
+    justPicked = null;
   }
 
   function loadIds(ids, conditions = {}) {
@@ -361,6 +455,7 @@
     loadIds(best.ids, best.conditions);
   });
 
+  $("mb-details").addEventListener("click", () => document.querySelector(".summary").scrollIntoView({ behavior: "smooth" }));
   $("clear").addEventListener("click", () => { state.ids = {}; state.conditions = {}; openPicker = null; update(); });
 
   // ---------- Spec reports ----------
@@ -395,5 +490,8 @@
     toast.timer = setTimeout(() => (t.hidden = true), 2500);
   }
 
+  document.body.classList.add("entering");
   update();
+  requestAnimationFrame(() => document.body.classList.add("loaded"));
+  setTimeout(() => document.body.classList.remove("entering"), 1600);
 })();

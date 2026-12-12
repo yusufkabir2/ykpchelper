@@ -1,7 +1,8 @@
 // UK shop product feeds through Awin (Overclockers UK, Scan, and other shops you join).
 // Set AWIN_FEED_URLS to one or more feed download links (comma separated), copied from
 // Awin > Toolbox > Create-a-Feed. Choose CSV, gzip, and include at least these columns:
-// product_name, search_price, aw_deep_link, merchant_name, merchant_category, ean, mpn, in_stock, delivery_cost.
+// product_name, search_price, aw_deep_link, merchant_name, merchant_category, ean, mpn, in_stock, delivery_cost,
+// merchant_image_url (product photo).
 const zlib = require("node:zlib");
 const S = require("../specs");
 
@@ -41,6 +42,7 @@ function fromRow(r) {
   return {
     category, title, specs,
     ean: (r.ean || "").replace(/\D/g, "") || null,
+    image: r.merchant_image_url || r.aw_image_url || r.large_image || null,
     offer: {
       shop: r.merchant_name || "Shop", price, delivery: Number(r.delivery_cost || 0) || 0,
       url: r.aw_deep_link || r.merchant_deep_link, inStock: !/^(0|no|false|out)/i.test(r.in_stock || "1"), condition: "new",

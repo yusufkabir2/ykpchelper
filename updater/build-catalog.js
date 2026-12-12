@@ -61,7 +61,7 @@ function addShopProducts(catalog, products) {
     const { id: _ignored, groupByModel, ...specs } = p.specs;
     const usedKey = keyFor(p.category, p.title)?.key || null;
     const name = p.category === "cpus" ? p.specs.name : p.title;
-    addPart(catalog, p.category, { id, name, ...specs, kind: p.category === "cpus" ? "model" : "product", usedKey, offers: [p.offer] });
+    addPart(catalog, p.category, { id, name, ...specs, image: p.image || null, kind: p.category === "cpus" ? "model" : "product", usedKey, offers: [p.offer] });
   }
 }
 
@@ -70,7 +70,8 @@ function addEbay(catalog, ebay, used) {
     for (const g of groupListings(category, byCondition.used)) {
       used[g.key] = { ...g.stats, listings: g.listings };
       const exists = [...catalog[category].values()].some((p) => p.usedKey === g.key || p.id === g.key);
-      if (!exists) addPart(catalog, category, { id: g.key, name: g.name, ...g.specs, kind: "generic", usedKey: g.key });
+      if (!exists) addPart(catalog, category, { id: g.key, name: g.name, ...g.specs, image: g.image, kind: "generic", usedKey: g.key });
+      else for (const p of catalog[category].values()) if ((p.usedKey === g.key || p.id === g.key) && !p.image && g.image) p.image = g.image;
     }
     for (const g of groupListings(category, byCondition.new)) {
       const best = g.listings[0];
