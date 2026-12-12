@@ -1,0 +1,12 @@
+{
+  "name": "ykpchelper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Beginner-friendly PC part picker with new and used UK prices",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "demo": "node src/demo.js",
+    "bundle": "node src/bundle-data.js",
+    "update": "node updater/build-catalog.js && node src/bundle-data.js"
+  }
+}

@@ -1,0 +1,5 @@
+[
+  {"id":"samsung-990-pro-1tb","name":"Samsung 990 Pro 1TB NVMe","interface":"M.2","capacityGB":1000},
+  {"id":"wd-blue-sn580-1tb","name":"WD Blue SN580 1TB NVMe","interface":"M.2","capacityGB":1000},
+  {"id":"crucial-mx500-1tb","name":"Crucial MX500 1TB SATA SSD","interface":"SATA","capacityGB":1000}
+]

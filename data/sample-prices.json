@@ -1,0 +1,255 @@
+{
+ "_note": "Placeholder prices in GBP for testing the site. New = one price. Used = a range of what listings typically go for, since every used listing is priced differently. Replaced by live prices in step 3.",
+ "ryzen5-7600": {
+  "new": 155,
+  "used": {
+   "low": 90,
+   "high": 130
+  }
+ },
+ "ryzen5-9600x": {
+  "new": 190,
+  "used": {
+   "low": 120,
+   "high": 170
+  }
+ },
+ "ryzen7-7800x3d": {
+  "new": 330,
+  "used": {
+   "low": 215,
+   "high": 310
+  }
+ },
+ "ryzen5-5600": {
+  "new": 85,
+  "used": {
+   "low": 50,
+   "high": 70
+  }
+ },
+ "i5-12400f": {
+  "new": 95,
+  "used": {
+   "low": 55,
+   "high": 80
+  }
+ },
+ "i5-14600k": {
+  "new": 220,
+  "used": {
+   "low": 130,
+   "high": 190
+  }
+ },
+ "msi-b650-gaming-plus-wifi": {
+  "new": 160,
+  "used": {
+   "low": 90,
+   "high": 130
+  }
+ },
+ "gigabyte-b650m-ds3h": {
+  "new": 110,
+  "used": {
+   "low": 65,
+   "high": 90
+  }
+ },
+ "msi-b550-a-pro": {
+  "new": 105,
+  "used": {
+   "low": 55,
+   "high": 80
+  }
+ },
+ "msi-pro-b760m-a-wifi": {
+  "new": 130,
+  "used": {
+   "low": 70,
+   "high": 105
+  }
+ },
+ "gigabyte-b760m-ds3h-ddr4": {
+  "new": 95,
+  "used": {
+   "low": 50,
+   "high": 75
+  }
+ },
+ "asus-rog-strix-b650e-i": {
+  "new": 300,
+  "used": {
+   "low": 175,
+   "high": 255
+  }
+ },
+ "corsair-vengeance-ddr5-32-6000": {
+  "new": 110,
+  "used": {
+   "low": 65,
+   "high": 90
+  }
+ },
+ "gskill-flare-x5-32-6000": {
+  "new": 105,
+  "used": {
+   "low": 60,
+   "high": 90
+  }
+ },
+ "kingston-fury-beast-ddr4-16-3200": {
+  "new": 40,
+  "used": {
+   "low": 20,
+   "high": 30
+  }
+ },
+ "corsair-lpx-ddr4-32-3200": {
+  "new": 65,
+  "used": {
+   "low": 35,
+   "high": 50
+  }
+ },
+ "msi-rtx4060-ventus2x": {
+  "new": 255,
+  "used": {
+   "low": 155,
+   "high": 225
+  }
+ },
+ "sapphire-rx7600-pulse": {
+  "new": 230,
+  "used": {
+   "low": 135,
+   "high": 195
+  }
+ },
+ "nvidia-rtx4070super-fe": {
+  "new": 560,
+  "used": {
+   "low": 345,
+   "high": 495
+  }
+ },
+ "sapphire-rx7800xt-pulse": {
+  "new": 450,
+  "used": {
+   "low": 280,
+   "high": 400
+  }
+ },
+ "nvidia-rtx4090-fe": {
+  "new": 1800,
+  "used": {
+   "low": 1080,
+   "high": 1550
+  }
+ },
+ "corsair-cx550": {
+  "new": 55,
+  "used": {
+   "low": 30,
+   "high": 40
+  }
+ },
+ "corsair-rm750e": {
+  "new": 90,
+  "used": {
+   "low": 50,
+   "high": 70
+  }
+ },
+ "bequiet-pure-power-12m-850": {
+  "new": 110,
+  "used": {
+   "low": 60,
+   "high": 85
+  }
+ },
+ "corsair-sf750": {
+  "new": 150,
+  "used": {
+   "low": 85,
+   "high": 120
+  }
+ },
+ "nzxt-h5-flow": {
+  "new": 85,
+  "used": {
+   "low": 45,
+   "high": 65
+  }
+ },
+ "lian-li-lancool-216": {
+  "new": 90,
+  "used": {
+   "low": 50,
+   "high": 70
+  }
+ },
+ "cm-masterbox-q300l": {
+  "new": 45,
+  "used": {
+   "low": 20,
+   "high": 30
+  }
+ },
+ "fractal-terra": {
+  "new": 170,
+  "used": {
+   "low": 100,
+   "high": 145
+  }
+ },
+ "thermalright-pa120se": {
+  "new": 35,
+  "used": {
+   "low": 20,
+   "high": 25
+  }
+ },
+ "noctua-nh-d15": {
+  "new": 100,
+  "used": {
+   "low": 55,
+   "high": 80
+  }
+ },
+ "arctic-freezer-36": {
+  "new": 30,
+  "used": {
+   "low": 15,
+   "high": 25
+  }
+ },
+ "noctua-nh-l9a-am5": {
+  "new": 45,
+  "used": {
+   "low": 25,
+   "high": 35
+  }
+ },
+ "samsung-990-pro-1tb": {
+  "new": 95,
+  "used": {
+   "low": 50,
+   "high": 75
+  }
+ },
+ "wd-blue-sn580-1tb": {
+  "new": 60,
+  "used": {
+   "low": 30,
+   "high": 45
+  }
+ },
+ "crucial-mx500-1tb": {
+  "new": 65,
+  "used": {
+   "low": 35,
+   "high": 50
+  }
+ }
+}

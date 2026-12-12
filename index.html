@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YKpchelper: compatible PC parts, new or used</title>
+  <meta name="claude:search" content="A beginner-friendly PC part picker. Choose each part new or used, start from an AMD or Intel template, or get a build picked for your budget, and it checks socket, memory, size and power compatibility in plain English. Similar to a PC parts list builder.">
+  <link rel="stylesheet" href="site/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">YKpchelper <span class="tag">beta</span></div>
+    <label class="region">Region
+      <select id="region"><option value="uk">United Kingdom (£)</option></select>
+    </label>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Build a PC that works, for less</h1>
+      <p>Pick each part new or used, and we'll check everything fits together and has enough power.</p>
+      <p id="live" class="live"></p>
+      <nav class="modes" role="tablist">
+        <button role="tab" data-mode="custom" class="active">Pick parts myself</button>
+        <button role="tab" data-mode="template">Start from a template</button>
+        <button role="tab" data-mode="budget">Build for my budget</button>
+      </nav>
+    </section>
+
+    <section id="mode-template" class="mode-panel" hidden>
+      <div id="templates" class="cards"></div>
+    </section>
+
+    <section id="mode-budget" class="mode-panel" hidden>
+      <form id="budget-form" class="budget">
+        <label>My budget <span class="money">£<input id="budget" type="number" min="300" max="5000" step="50" value="800"></span></label>
+        <fieldset>
+          <legend>Parts can be</legend>
+          <label><input type="radio" name="cond" value="cheapest" checked> New or used, whichever is cheaper</label>
+          <label><input type="radio" name="cond" value="new"> New only</label>
+          <label><input type="radio" name="cond" value="used"> Used only</label>
+        </fieldset>
+        <button type="submit" class="primary">Pick my build</button>
+        <p id="budget-result" class="muted"></p>
+      </form>
+    </section>
+
+    <div class="layout">
+      <section class="builder">
+        <h2>Your build</h2>
+        <div id="rows"></div>
+        <button id="clear" class="link">Clear build</button>
+      </section>
+
+      <aside class="summary">
+        <div id="status" class="status"></div>
+        <div class="total">
+          <span>Total</span><strong id="total">£0</strong>
+        </div>
+        <p id="savings" class="muted"></p>
+        <div class="power">
+          <div class="power-head"><span>Power use</span><span id="power-text"></span></div>
+          <div class="meter"><div id="power-bar"></div></div>
+          <p id="power-note" class="muted"></p>
+        </div>
+        <ul id="issues" class="issues"></ul>
+        <p class="disclaimer">Used prices are the typical range on eBay UK right now. Facebook Marketplace, Vinted and Depop listings are linked from each part soon.</p>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="report">
+    <form method="dialog" id="report-form">
+      <h3>Report a wrong spec</h3>
+      <p id="report-part" class="muted"></p>
+      <label>Which detail is wrong?
+        <select id="report-field"></select>
+      </label>
+      <label>What should it be?
+        <input id="report-value" required placeholder="e.g. 304mm">
+      </label>
+      <label>Where did you see this? (optional)
+        <input id="report-source" type="url" placeholder="Link to the manufacturer's page">
+      </label>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate class="link">Cancel</button>
+        <button value="send" class="primary">Send report</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" hidden></div>
+
+
+  <script src="data/bundle.js"></script>
+  <script src="src/compatibility.js"></script>
+  <script src="src/budget.js"></script>
+  <script src="site/app.js"></script>
+</body>
+</html>

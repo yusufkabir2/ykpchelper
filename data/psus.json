@@ -1,0 +1,6 @@
+[
+  {"id":"corsair-cx550","name":"Corsair CX550 550W 80+ Bronze","wattage":550,"formFactor":"ATX","efficiency":"80+ Bronze"},
+  {"id":"corsair-rm750e","name":"Corsair RM750e 750W 80+ Gold","wattage":750,"formFactor":"ATX","efficiency":"80+ Gold"},
+  {"id":"bequiet-pure-power-12m-850","name":"be quiet! Pure Power 12 M 850W 80+ Gold","wattage":850,"formFactor":"ATX","efficiency":"80+ Gold"},
+  {"id":"corsair-sf750","name":"Corsair SF750 750W 80+ Platinum (SFX)","wattage":750,"formFactor":"SFX","efficiency":"80+ Platinum"}
+]

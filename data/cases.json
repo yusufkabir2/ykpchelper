@@ -1,0 +1,6 @@
+[
+  {"id":"nzxt-h5-flow","name":"NZXT H5 Flow","supportedFormFactors":["ATX","Micro-ATX","Mini-ITX"],"maxGpuLengthMm":365,"maxCoolerHeightMm":165,"psuFormFactors":["ATX"]},
+  {"id":"lian-li-lancool-216","name":"Lian Li Lancool 216","supportedFormFactors":["E-ATX","ATX","Micro-ATX","Mini-ITX"],"maxGpuLengthMm":392,"maxCoolerHeightMm":180,"psuFormFactors":["ATX"]},
+  {"id":"cm-masterbox-q300l","name":"Cooler Master MasterBox Q300L","supportedFormFactors":["Micro-ATX","Mini-ITX"],"maxGpuLengthMm":360,"maxCoolerHeightMm":159,"psuFormFactors":["ATX"]},
+  {"id":"fractal-terra","name":"Fractal Design Terra","supportedFormFactors":["Mini-ITX"],"maxGpuLengthMm":322,"maxCoolerHeightMm":77,"psuFormFactors":["SFX"]}
+]

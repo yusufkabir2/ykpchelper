@@ -1,0 +1,38 @@
+# Refreshes live prices every 6 hours and saves them into the repo. Free on GitHub
+# (private repos get 2,000 free Actions minutes a month; this uses about 250).
+# The website host (Cloudflare Pages) redeploys automatically whenever this commits.
+# Add these in the repo: Settings > Secrets and variables > Actions > New repository secret
+#   EBAY_CLIENT_ID, EBAY_CLIENT_SECRET   (eBay developer account, Production keys)
+#   AWIN_FEED_URLS                       (Awin Create-a-Feed download links, comma separated)
+name: Update prices
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Fetch live prices
+        run: npm run update
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+          AWIN_FEED_URLS: ${{ secrets.AWIN_FEED_URLS }}
+      - name: Save new prices
+        run: |
+          git config user.name "ykpchelper-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog.json data/bundle.js
+          git diff --cached --quiet || git commit -m "Update prices"
+          git push
