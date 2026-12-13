@@ -75,25 +75,24 @@
   let openGuide = null;
 
   // Simple line drawings of each part, shown when there's no product photo yet.
-  const ICON_PATHS = {
-    cpu: '<rect x="14" y="14" width="36" height="36" rx="4"/><rect x="23" y="23" width="18" height="18" rx="2"/><path d="M22 6v8M32 6v8M42 6v8M22 50v8M32 50v8M42 50v8M6 22h8M6 32h8M6 42h8M50 22h8M50 32h8M50 42h8"/>',
-    motherboard: '<rect x="6" y="6" width="52" height="52" rx="4"/><rect x="14" y="14" width="16" height="16" rx="2"/><path d="M38 12v22M44 12v22M14 42h36M14 49h24"/><circle cx="48" cy="48" r="3"/>',
-    memory: '<rect x="4" y="22" width="56" height="18" rx="2"/><path d="M10 28h6v6h-6zM20 28h6v6h-6zM30 28h6v6h-6zM40 28h6v6h-6z"/><path d="M8 40v6M14 40v6M20 40v6M26 40v6M38 40v6M44 40v6M50 40v6M56 40v6"/>',
-    gpu: '<rect x="4" y="16" width="56" height="28" rx="4"/><circle cx="20" cy="30" r="9"/><circle cx="44" cy="30" r="9"/><path d="M20 23v14M13 30h14M44 23v14M37 30h14"/><path d="M10 44v6h20v-6"/>',
-    cooler: '<rect x="12" y="6" width="40" height="40" rx="4"/><circle cx="32" cy="26" r="13"/><path d="M32 13v26M19 26h26"/><path d="M20 46v10M28 46v10M36 46v10M44 46v10"/>',
-    storage: '<rect x="4" y="22" width="56" height="20" rx="3"/><rect x="10" y="27" width="14" height="10" rx="1"/><rect x="28" y="27" width="10" height="10" rx="1"/><path d="M48 26v12M52 26v12"/>',
-    psu: '<rect x="6" y="12" width="52" height="40" rx="4"/><circle cx="26" cy="32" r="12"/><path d="M26 22v20M16 32h20"/><path d="M44 22h8M44 28h8M44 34h8"/>',
-    case: '<rect x="14" y="4" width="36" height="56" rx="4"/><rect x="20" y="10" width="24" height="30" rx="2"/><circle cx="32" cy="50" r="4"/>',
-  };
+  // Lucide icons (site/icons.js). icon("cpu") returns an inline SVG element.
+  const ICONS = window.ICONS || {};
+  function icon(name, cls = "ic") {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.setAttribute("aria-hidden", "true");
+    span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
+    return span;
+  }
   function partVisual(catKey, part, size = "md") {
     const box = el("span", `pv pv-${size}${part ? "" : " pv-empty"}`);
-    const icon = () => { box.innerHTML = `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[catKey]}</svg>`; };
+    const showIcon = () => { box.innerHTML = ""; box.appendChild(icon(catKey, "pv-ic")); };
     if (part?.image) {
       const img = el("img");
       img.src = part.image; img.alt = part.name; img.loading = "lazy"; img.referrerPolicy = "no-referrer";
-      img.addEventListener("error", icon);
+      img.addEventListener("error", showIcon);
       box.appendChild(img);
-    } else icon();
+    } else showIcon();
     return box;
   }
 
@@ -110,9 +109,32 @@
   let openPicker = null;
   let justPicked = null; // row to highlight after choosing a part
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  // AutoAnimate (vendor/auto-animate.min.mjs) smoothly animates children being added, removed or moved.
+  function animateList(node) {
+    if (reduceMotion) return;
+    const go = () => window.autoAnimate(node, { duration: 220, easing: "ease-out" });
+    if (window.autoAnimate) go(); else document.addEventListener("autoanimate-ready", go, { once: true });
+  }
+  // Keyed update: keeps existing elements (so they can animate), adds new ones, removes old ones.
+  function syncList(list, items, keyOf, make) {
+    const old = new Map([...list.children].map((c) => [c.dataset.key, c]));
+    const keep = new Set();
+    let prev = null;
+    for (const item of items) {
+      const key = keyOf(item);
+      keep.add(key);
+      let node = old.get(key);
+      if (!node) { node = make(item); node.dataset.key = key; }
+      const want = prev ? prev.nextSibling : list.firstChild;
+      if (node !== want) list.insertBefore(node, want);
+      prev = node;
+    }
+    for (const [key, node] of old) if (!keep.has(key)) node.remove();
+  }
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const withIcon = (btn, name) => { btn.prepend(icon(name)); return btn; };
   const gbp = (n) => "£" + Math.round(n).toLocaleString("en-GB");
   const byId = {};
   for (const cat of CATEGORIES) byId[cat.key] = new Map(parts[cat.data].map((p) => [p.id, p]));
@@ -167,8 +189,11 @@
     for (const [v, t] of [["relevance", "Best match"], ["cheapest", "Cheapest first"], ["fastest", "Fastest first"], ["az", "A to Z"]]) sort.add(new Option(t, v));
     opts.append(fitLabel, pricedLabel, sort);
     const list = el("ul", "results");
+    animateList(list);
     const count = el("p", "muted");
-    box.append(search, opts, count, list);
+    const searchWrap = el("div", "search-wrap");
+    searchWrap.append(icon("search"), search);
+    box.append(searchWrap, opts, count, list);
     container.appendChild(box);
 
     const without = { ...state.ids, [cat.key]: undefined };
@@ -192,8 +217,8 @@
       else results.sort((a, b) => (cheapest(a) < Infinity ? 0 : 1) - (cheapest(b) < Infinity ? 0 : 1) || a.name.localeCompare(b.name));
       count.textContent = `${results.length} match${results.length === 1 ? "" : "es"}${results.length > 60 ? ", showing the first 60" : ""}`;
       if (!results.length && (pricedOnly.checked || fitOnly.checked)) count.textContent += ". Try unticking the boxes above to see more.";
-      list.innerHTML = "";
-      for (const p of results.slice(0, 60)) {
+      const fitNow = new Map(results.slice(0, 60).map((p) => [p.id, fits(p)]));
+      syncList(list, results.slice(0, 60), (p) => p.id + (fitNow.get(p.id) ? "" : "!"), (p) => {
         const li = el("li");
         const btn = el("button", "result");
         const left = el("span", "r-main");
@@ -201,12 +226,12 @@
         const right = el("span", "r-price");
         const n = priceFor(p.id, "new"), u = usedRange(p.id);
         right.append(el("span", null, n != null ? `${gbp(n)} new` : "–"), el("small", null, u ? `${u} used` : "no used price yet"));
-        if (!fits(p)) left.append(el("em", "nofit", "✖ Won't fit your build"));
+        if (!fitNow.get(p.id)) left.append(el("em", "nofit", "✖ Won't fit your build"));
         btn.append(partVisual(cat.key, p, "sm"), left, right);
         btn.addEventListener("click", () => { state.ids[cat.key] = p.id; if (state.conditions[cat.key] === "owned") delete state.conditions[cat.key]; openPicker = null; justPicked = cat.key; update(); });
         li.appendChild(btn);
-        list.appendChild(li);
-      }
+        return li;
+      });
     }
     for (const c of [search, fitOnly, pricedOnly, sort]) c.addEventListener("input", draw);
     draw();
@@ -226,7 +251,7 @@
 
       const label = el("div", "row-label");
       label.append(el("strong", null, cat.label), el("small", null, cat.help));
-      const helpBtn = el("button", "link help-btn", openGuide === cat.key ? "Hide help" : "What is this?");
+      const helpBtn = withIcon(el("button", "link help-btn", openGuide === cat.key ? "Hide help" : "What is this?"), "info");
       helpBtn.addEventListener("click", () => { openGuide = openGuide === cat.key ? null : cat.key; update(); });
       label.appendChild(helpBtn);
 
@@ -234,7 +259,8 @@
       row.appendChild(partVisual(cat.key, part));
       if (part) {
         middle.append(el("div", "part-name", part.name));
-        const specs = el("div", "specs", specText(cat, part));
+        const specs = el("div", "specs");
+        specs.appendChild(withTerms(specText(cat, part)));
         const report = el("button", "link report", "Report a wrong spec");
         report.addEventListener("click", () => openReport(cat, part));
         specs.appendChild(report);
@@ -243,11 +269,11 @@
       } else middle.append(el("div", "muted", "Nothing picked yet"));
 
       const actions = el("div", "row-actions");
-      const choose = el("button", "choose", part ? "Change" : "Choose");
+      const choose = withIcon(el("button", "choose", part ? "Change" : "Choose"), part ? "change" : "search");
       choose.addEventListener("click", () => { openPicker = openPicker === cat.key ? null : cat.key; update(); });
       actions.appendChild(choose);
       if (part) {
-        const remove = el("button", "link", "Remove");
+        const remove = withIcon(el("button", "link", "Remove"), "remove");
         remove.addEventListener("click", () => { state.ids[cat.key] = undefined; update(); });
         actions.appendChild(remove);
       }
@@ -347,7 +373,6 @@
     };
     requestAnimationFrame(step);
   }
-  let seenIssues = new Set();
 
   // ---------- "What can it run?" ----------
   // Rough tiers from the graphics card's gaming score. Deliberately plain: a guide, not a benchmark.
@@ -416,6 +441,8 @@
     } catch { /* bad link: keep the saved build */ }
     history.replaceState(null, "", location.pathname + location.search);
   }
+  withIcon($("share"), "share");
+  animateList($("issues"));
   $("share").addEventListener("click", async () => {
     const ids = {}, c = {};
     for (const cat of CATEGORIES) if (state.ids[cat.key]) { ids[cat.key] = state.ids[cat.key]; if (state.conditions[cat.key]) c[cat.key] = state.conditions[cat.key]; }
@@ -423,6 +450,69 @@
     try { await navigator.clipboard.writeText(url); toast("Link copied. Paste it anywhere to share this build."); }
     catch { history.replaceState(null, "", url); toast("Copy the link from your address bar to share this build."); }
   });
+
+  // ---------- Jargon tooltips (Floating UI) ----------
+  const TERMS = {
+    "AM4": "AMD's older CPU socket (Ryzen 1000–5000). The CPU and motherboard must both be AM4.",
+    "AM5": "AMD's current CPU socket (Ryzen 7000 and newer). Needs DDR5 memory.",
+    "LGA1700": "Intel's socket for 12th, 13th and 14th gen Core CPUs.",
+    "LGA1851": "Intel's socket for Core Ultra 200 series CPUs. Needs DDR5 memory.",
+    "LGA1200": "Intel's socket for 10th and 11th gen Core CPUs.",
+    "DDR4": "Older memory type. Only fits boards made for DDR4.",
+    "DDR5": "Newer, faster memory type. Only fits boards made for DDR5.",
+    "E-ATX": "Extra-wide motherboard size. Needs a case that lists E-ATX.",
+    "Micro-ATX": "Smaller motherboard size. Fits most cases, usually with fewer slots.",
+    "Mini-ITX": "Tiny motherboard size for small builds. Usually 2 RAM slots.",
+    "ATX": "The standard full-size motherboard (and power supply) size.",
+    "SFX": "A small power supply size for compact cases.",
+    "M.2": "A slot on the motherboard that fast SSDs plug straight into. No cables needed.",
+    "NVMe": "The fast kind of M.2 SSD. Much quicker than SATA.",
+    "SATA": "An older, slower connection for SSDs and hard drives. Still fine for extra storage.",
+    "MT/s": "Memory speed. Higher is a little faster; 6000 is the sweet spot for DDR5.",
+    "80+ Bronze": "Power supply efficiency rating. Bronze is fine for budget builds.",
+    "80+ Gold": "Good efficiency rating: less wasted heat and usually better parts.",
+    "80+ Platinum": "Very high efficiency rating, usually on premium power supplies.",
+    "built-in graphics": "The CPU can drive a monitor without a graphics card. Handy for testing, too slow for most games.",
+    "cooler in box": "Comes with a basic cooler, so you don't have to buy one.",
+    "radiator": "The part of a liquid cooler with the fans. The case needs a spot that size.",
+  };
+  const termRe = new RegExp("(" + Object.keys(TERMS).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|") + ")", "g");
+  function withTerms(text) {
+    const frag = document.createDocumentFragment();
+    let last = 0;
+    for (const m of text.matchAll(termRe)) {
+      if (m.index > last) frag.append(text.slice(last, m.index));
+      const t = el("button", "term", m[0]);
+      t.type = "button"; t.dataset.term = m[0];
+      t.setAttribute("aria-label", `${m[0]}: ${TERMS[m[0]]}`);
+      frag.append(t);
+      last = m.index + m[0].length;
+    }
+    frag.append(text.slice(last));
+    return frag;
+  }
+  const tip = el("div", "tip");
+  tip.setAttribute("role", "tooltip");
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let tipFor = null;
+  function showTip(target) {
+    const F = window.FloatingUIDOM;
+    tipFor = target;
+    tip.textContent = TERMS[target.dataset.term];
+    tip.hidden = false;
+    if (!F) { const r = target.getBoundingClientRect(); Object.assign(tip.style, { left: `${r.left + scrollX}px`, top: `${r.bottom + scrollY + 6}px` }); return; }
+    F.computePosition(target, tip, { placement: "top", middleware: [F.offset(8), F.flip(), F.shift({ padding: 8 })] })
+      .then(({ x, y }) => Object.assign(tip.style, { left: `${x}px`, top: `${y}px` }));
+  }
+  const hideTip = () => { tip.hidden = true; tipFor = null; };
+  document.addEventListener("pointerover", (e) => { const t = e.target.closest?.(".term"); if (t && e.pointerType === "mouse") showTip(t); });
+  document.addEventListener("pointerout", (e) => { if (e.target.closest?.(".term") && e.pointerType === "mouse") hideTip(); });
+  document.addEventListener("focusin", (e) => { if (e.target.classList?.contains("term")) showTip(e.target); });
+  document.addEventListener("focusout", (e) => { if (e.target.classList?.contains("term")) hideTip(); });
+  document.addEventListener("click", (e) => { const t = e.target.closest?.(".term"); if (t) showTip(t); else hideTip(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+  addEventListener("scroll", hideTip, { passive: true });
 
   // ---------- Summary ----------
   function renderSummary(result) {
@@ -451,9 +541,9 @@
     const errors = result.issues.filter((i) => i.severity === "error").length;
     const warnings = result.issues.filter((i) => i.severity === "warning").length;
     if (!picked) { status.className = "status empty"; status.textContent = "Pick a part, choose a template, or let us build for your budget."; }
-    else if (errors) { status.className = "status bad"; status.textContent = `✖ ${errors} problem${errors > 1 ? "s" : ""} to fix`; }
-    else if (warnings) { status.className = "status warn"; status.textContent = `⚠ Works, but ${warnings} thing${warnings > 1 ? "s" : ""} to check`; }
-    else { status.className = "status ok"; status.textContent = "✓ Everything is compatible"; }
+    else if (errors) { status.className = "status bad"; status.textContent = `${errors} problem${errors > 1 ? "s" : ""} to fix`; }
+    else if (warnings) { status.className = "status warn"; status.textContent = `Works, but ${warnings} thing${warnings > 1 ? "s" : ""} to check`; }
+    else { status.className = "status ok"; status.textContent = "Everything is compatible"; }
 
     const { estimatedW, recommendedPsuW } = result.power;
     const psu = toBuild(state.ids).psu;
@@ -463,6 +553,8 @@
     bar.style.background = !psu ? "var(--line)" : estimatedW > psu.wattage ? "var(--bad)" : psu.wattage < recommendedPsuW ? "var(--warn)" : "var(--ok)";
     $("power-note").textContent = estimatedW > 50 ? `We recommend a ${recommendedPsuW}W or bigger power supply.` : "";
 
+    const stIcon = { bad: "error", warn: "warning", ok: "ok" }[status.className.split(" ")[1]];
+    if (stIcon) status.prepend(icon(stIcon));
     $("mb-status").textContent = status.textContent;
     $("mb-status").className = status.className.replace("status", "mb-status");
 
@@ -470,7 +562,6 @@
     $("share").disabled = !picked;
 
     const list = $("issues");
-    list.innerHTML = "";
     const issues = [...result.issues, ...pairingIssues()];
     for (const [key, what] of Object.entries(RISKIER_USED)) {
       const id = state.ids[key];
@@ -478,15 +569,13 @@
     }
     const order = { error: 0, warning: 1, info: 2 };
     issues.sort((a, b) => order[a.severity] - order[b.severity]);
-    const nowSeen = new Set();
-    for (const i of issues) {
+    syncList(list, issues, (i) => i.severity + "|" + i.message, (i) => {
       const li = el("li", i.severity);
-      nowSeen.add(i.message);
-      if (!seenIssues.has(i.message)) li.classList.add("enter");
-      li.append(el("strong", null, i.message), el("p", null, i.why));
-      list.appendChild(li);
-    }
-    seenIssues = nowSeen;
+      const head = el("strong", null, i.message);
+      head.prepend(icon(i.severity === "error" ? "error" : i.severity === "warning" ? "warning" : "info"));
+      li.append(head, el("p", null, i.why));
+      return li;
+    });
   }
 
   function update() {

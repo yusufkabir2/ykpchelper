@@ -1,3 +1,11 @@
+/* Fonts: Inter and Inter Tight, self-hosted (Fontsource, OFL). */
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url("../vendor/fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500; font-display: swap; src: url("../vendor/fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 600; font-display: swap; src: url("../vendor/fonts/inter-tight-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 700; font-display: swap; src: url("../vendor/fonts/inter-tight-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 800; font-display: swap; src: url("../vendor/fonts/inter-tight-latin-800-normal.woff2") format("woff2"); }
+
 /* YKpchelper: light theme with glowing blue (new) and orange (used) accents */
 :root {
   --bg: #f4f6fb; --bg2: #eef1f8; --card: #ffffff; --ink: #121622; --muted: #5b6375; --line: #e2e6ef;
@@ -328,3 +336,23 @@ button.share:disabled { opacity: .45; cursor: default; transform: none; box-shad
 .legal a { color: var(--accent); }
 @media (max-width: 900px) { .consent { bottom: 84px; } .site-foot { padding-bottom: 100px; } }
 .perf[hidden] { display: none; }
+
+/* ---------- Icons, search box, jargon tooltips ---------- */
+.ic { display: inline-grid; place-items: center; width: 1.1em; height: 1.1em; vertical-align: -0.18em; margin-right: 6px; flex: none; }
+.ic svg, .pv-ic svg { width: 100%; height: 100%; }
+.pv-ic { width: 58%; height: 58%; display: grid; }
+button.choose { display: inline-flex; align-items: center; }
+button.link .ic { margin-right: 4px; }
+.status { display: flex; align-items: center; }
+.status .ic { width: 1.25em; height: 1.25em; margin-right: 8px; }
+.issues li strong { display: flex; gap: 2px; align-items: flex-start; }
+.issues li strong .ic { margin-top: 3px; }
+.issues li.error strong .ic { color: var(--bad); } .issues li.warning strong .ic { color: var(--orange-d); } .issues li.info strong .ic { color: var(--blue-d); }
+.search-wrap { position: relative; }
+.search-wrap .ic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.picker .search-wrap input[type=search] { padding-left: 42px; }
+.term { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: help; border-bottom: 1px dotted currentColor; }
+.term:hover, .term:focus-visible { color: var(--blue-d); }
+.tip { position: absolute; top: 0; left: 0; z-index: 40; max-width: 260px; padding: 8px 11px; border-radius: 10px; background: var(--ink); color: #fff;
+  font-size: 13px; line-height: 1.4; box-shadow: 0 12px 30px -10px rgba(18, 22, 34, .5); pointer-events: none; animation: fade .15s ease; }
+.tip[hidden] { display: none; }

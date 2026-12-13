@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YKpchelper: compatible PC parts, new or used</title>
   <meta name="claude:search" content="A beginner-friendly PC part picker. Choose each part new or used, start from an AMD or Intel template, or get a build picked for your budget, and it checks socket, memory, size and power compatibility in plain English. Similar to a PC parts list builder.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#3d8bff">
-  <link rel="stylesheet" href="site/styles.css?v=20261213b">
+  <link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="site/styles.css?v=20261213c">
 </head>
 <body>
   <header class="top">
@@ -150,9 +148,17 @@
   <div id="toast" class="toast" hidden></div>
 
 
-  <script src="data/bundle.js?v=20261213b"></script>
-  <script src="src/compatibility.js?v=20261213b"></script>
-  <script src="src/budget.js?v=20261213b"></script>
-  <script src="site/app.js?v=20261213b"></script>
+  <script src="vendor/floating-ui.core.umd.min.js"></script>
+  <script src="vendor/floating-ui.dom.umd.min.js"></script>
+  <script src="site/icons.js?v=20261213c"></script>
+  <script type="module">
+    import autoAnimate from "./vendor/auto-animate.min.mjs";
+    window.autoAnimate = autoAnimate;
+    document.dispatchEvent(new Event("autoanimate-ready"));
+  </script>
+  <script src="data/bundle.js?v=20261213c"></script>
+  <script src="src/compatibility.js?v=20261213c"></script>
+  <script src="src/budget.js?v=20261213c"></script>
+  <script src="site/app.js?v=20261213c"></script>
 </body>
 </html>
