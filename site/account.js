@@ -167,7 +167,7 @@
     },
     [["Create an account", signUpForm], ["Forgot password?", resetForm]]);
 
-  const signUpForm = () => form("Create an account", "Free. We only store your email and the builds you save.",
+  const signUpForm = () => form("Create an account", "We only store your email and the builds you save.",
     [field("Email", "email", "email", "email"), field("Password (8+ characters)", "password", "password", "new-password")], "Create account",
     async ({ email, password }) => {
       const d = await auth(`signup?redirect_to=${encodeURIComponent(redirectTo())}`, { email, password });
