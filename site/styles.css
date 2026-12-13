@@ -774,3 +774,5 @@ a.amazon-btn::after { content: "↗"; font-weight: 400; }
 .account-panel .danger { color: #c62828; justify-self: start; font-size: 13px; }
 .account-btn .account-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 6px; }
 .account-panel > .link { justify-self: start; }
+/* Required Amazon Associates statement: kept, but small and quiet */
+.site-foot .fine-print { font-size: 11px; opacity: .6; }
