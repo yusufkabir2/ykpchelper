@@ -7,5 +7,6 @@
   {"id": "i5-14600k", "name": "Intel Core i5-14600K", "brand": "Intel", "socket": "LGA1700", "memoryTypes": ["DDR4", "DDR5"], "cores": 14, "tdpW": 125, "peakPowerW": 181, "integratedGraphics": true, "includesCooler": false, "gamingScore": 8},
   {"id": "ryzen7-9800x3d", "name": "AMD Ryzen 7 9800X3D", "brand": "AMD", "socket": "AM5", "memoryTypes": ["DDR5"], "cores": 8, "tdpW": 120, "peakPowerW": 162, "integratedGraphics": true, "includesCooler": false, "gamingScore": 11},
   {"id": "core-ultra5-225f", "name": "Intel Core Ultra 5 225F", "brand": "Intel", "socket": "LGA1851", "memoryTypes": ["DDR5"], "cores": 10, "tdpW": 65, "peakPowerW": 121, "integratedGraphics": false, "includesCooler": true, "gamingScore": 5},
-  {"id": "core-ultra7-265k", "name": "Intel Core Ultra 7 265K", "brand": "Intel", "socket": "LGA1851", "memoryTypes": ["DDR5"], "cores": 20, "tdpW": 125, "peakPowerW": 250, "integratedGraphics": true, "includesCooler": false, "gamingScore": 8}
+  {"id": "core-ultra7-265k", "name": "Intel Core Ultra 7 265K", "brand": "Intel", "socket": "LGA1851", "memoryTypes": ["DDR5"], "cores": 20, "tdpW": 125, "peakPowerW": 250, "integratedGraphics": true, "includesCooler": false, "gamingScore": 8},
+  {"id": "core-ultra9-285k", "name": "Intel Core Ultra 9 285K", "brand": "Intel", "socket": "LGA1851", "memoryTypes": ["DDR5"], "cores": 24, "tdpW": 125, "peakPowerW": 250, "integratedGraphics": true, "includesCooler": false, "gamingScore": 9}
 ]

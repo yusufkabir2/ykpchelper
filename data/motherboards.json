@@ -13,5 +13,6 @@
   {"id": "gigabyte-b650-eagle-ax", "name": "Gigabyte B650 Eagle AX", "socket": "AM5", "formFactor": "ATX", "memoryType": "DDR5", "memorySlots": 4, "m2Slots": 3},
   {"id": "msi-mag-b550-tomahawk", "name": "MSI MAG B550 Tomahawk", "socket": "AM4", "formFactor": "ATX", "memoryType": "DDR4", "memorySlots": 4, "m2Slots": 2},
   {"id": "gigabyte-b550m-ds3h", "name": "Gigabyte B550M DS3H", "socket": "AM4", "formFactor": "Micro-ATX", "memoryType": "DDR4", "memorySlots": 4, "m2Slots": 2},
-  {"id": "msi-b760-gaming-plus-wifi", "name": "MSI B760 Gaming Plus WiFi (DDR5)", "socket": "LGA1700", "formFactor": "ATX", "memoryType": "DDR5", "memorySlots": 4, "m2Slots": 2}
+  {"id": "msi-b760-gaming-plus-wifi", "name": "MSI B760 Gaming Plus WiFi (DDR5)", "socket": "LGA1700", "formFactor": "ATX", "memoryType": "DDR5", "memorySlots": 4, "m2Slots": 2},
+  {"id": "msi-pro-z890-a-wifi", "name": "MSI PRO Z890-A WiFi", "socket": "LGA1851", "formFactor": "ATX", "memoryType": "DDR5", "memorySlots": 4, "m2Slots": 4}
 ]

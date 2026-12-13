@@ -7,23 +7,43 @@
   <meta name="claude:search" content="A beginner-friendly PC part picker. Choose each part new or used, start from an AMD or Intel template, or get a build picked for your budget, and it checks socket, memory, size and power compatibility in plain English. Similar to a PC parts list builder.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#3d8bff">
+  <script>try{var t=localStorage.getItem("pcb-theme");if(t)document.documentElement.dataset.theme=JSON.parse(t)}catch(e){}</script>
   <link rel="preload" href="vendor/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="site/styles.css?v=20261213c">
+  <link rel="stylesheet" href="site/styles.css?v=20261213m">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="logo" aria-hidden="true"></span>YKpchelper <span class="tag">beta</span></div>
-    <label class="region">Region
-      <select id="region"><option value="uk">United Kingdom (£)</option></select>
-    </label>
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span>YKpchelper <span class="tag">beta</span></a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-route="home" data-icon="home">Builder</a>
+      <a href="#/components" data-route="components" data-icon="layers">Components</a>
+      <a href="#/builds" data-route="builds" data-icon="compare">My builds</a>
+      <a href="#/assistant" data-route="assistant" data-icon="sparkles">Assistant</a>
+    </nav>
+    <div class="top-right">
+      <label class="region"><span class="sr">Region</span>
+        <select id="region"><option value="uk">United Kingdom (£)</option></select>
+      </label>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch to dark mode"></button>
+    </div>
   </header>
 
   <main>
+   <div data-view="home">
     <section class="intro">
       <div class="hero">
         <div class="hero-text">
           <h1>Build a PC that works, <span class="hl">for less</span></h1>
           <p class="lead">Pick each part new or used. We check everything fits together and has enough power, in plain English.</p>
+          <ul class="hero-points">
+            <li data-icon="check">Checks socket, memory, size and power</li>
+            <li data-icon="used">New, used, or parts you already own</li>
+            <li data-icon="price">Prices from UK shops and eBay</li>
+          </ul>
+          <div class="hero-cta">
+            <a class="btn primary" href="#start" data-icon="wrench">Start building</a>
+            <a class="btn ghost" href="#/components" data-icon="layers">Browse components</a>
+          </div>
         </div>
         <svg class="hero-art" viewBox="0 0 260 300" role="img" aria-label="A gaming PC with glowing fans">
           <defs>
@@ -57,10 +77,12 @@
         </ol>
         <p class="muted">Tap "What is this?" on any part to learn what it does and what to look for.</p>
       </details>
+      <div id="saved-strip" class="saved-strip" hidden></div>
+      <h2 class="section-title" id="start">How do you want to start?</h2>
       <nav class="modes" role="tablist">
-        <button role="tab" data-mode="custom" class="active">Pick parts myself</button>
-        <button role="tab" data-mode="template">Start from a template</button>
-        <button role="tab" data-mode="budget">Build for my budget</button>
+        <button role="tab" data-mode="custom" data-icon="custom" class="active"><strong>Pick parts myself</strong><small>Choose every part, we check it all fits</small></button>
+        <button role="tab" data-mode="template" data-icon="template"><strong>Start from a template</strong><small>Ready-made AMD, Intel and high-end builds</small></button>
+        <button role="tab" data-mode="budget" data-icon="budget"><strong>Build for my budget</strong><small>Tell us a price, we pick the fastest build</small></button>
       </nav>
     </section>
 
@@ -84,9 +106,13 @@
 
     <div class="layout">
       <section class="builder">
-        <h2>Your build</h2>
+        <div class="builder-head">
+          <h2>Your build</h2>
+          <span id="progress" class="progress-text"></span>
+          <button id="clear" class="link">Clear build</button>
+        </div>
+        <div class="progress"><div id="progress-bar"></div></div>
         <div id="rows"></div>
-        <button id="clear" class="link">Clear build</button>
       </section>
 
       <aside class="summary">
@@ -102,10 +128,84 @@
           <p id="power-note" class="muted"></p>
         </div>
         <button id="share" class="primary share">Share this build</button>
+        <div class="sum-actions">
+          <button id="save-build" class="ghost" data-icon="save">Save</button>
+          <button id="open-report" class="ghost" data-icon="report">Report</button>
+          <button id="export-build" class="ghost" data-icon="download">Export</button>
+        </div>
+        <p id="editing" class="muted editing" hidden></p>
         <ul id="issues" class="issues"></ul>
         <p class="disclaimer">Used prices are the typical range on eBay UK. Each part also links to eBay, Amazon, Facebook Marketplace, Vinted and Depop.</p>
       </aside>
     </div>
+
+    <section class="how">
+      <h2 class="section-title">How the compatibility check works</h2>
+      <div class="how-grid">
+        <div class="how-card ok"><span data-icon="ok"></span><strong>Compatible</strong><p>We have the specs and every check passed: socket, memory type, board size, clearances and power.</p></div>
+        <div class="how-card warn"><span data-icon="warning"></span><strong>Check this</strong><p>It will probably work, but something deserves a look, like a BIOS update or a power supply with little headroom.</p></div>
+        <div class="how-card bad"><span data-icon="error"></span><strong>Won't work</strong><p>The parts don't fit together. We explain why in plain English and suggest parts that do.</p></div>
+        <div class="how-card verify"><span data-icon="info"></span><strong>Needs verification</strong><p>We're missing a measurement for this part, so we never claim it fits. Check the maker's page.</p></div>
+      </div>
+    </section>
+   </div>
+
+   <div data-view="components" hidden>
+     <div class="page-head">
+       <h1 class="page-title">Components</h1>
+       <p class="muted">Every part we know about. Filter, compare up to 3 side by side, or add one straight to your build.</p>
+     </div>
+     <div class="cat-tabs" id="cat-tabs" role="tablist"></div>
+     <div class="comp-layout">
+       <aside class="filters card" id="filters"></aside>
+       <div>
+         <div class="comp-bar">
+           <div class="search-wrap"><span data-icon="search"></span><input id="comp-search" type="search" placeholder="Search parts"></div>
+           <select id="comp-sort" aria-label="Sort by">
+             <option value="match">Best match</option>
+             <option value="price-asc">Price: low to high</option>
+             <option value="price-desc">Price: high to low</option>
+             <option value="value">Best value (performance per £)</option>
+             <option value="fast">Fastest first</option>
+             <option value="new">Newest first</option>
+             <option value="az">A to Z</option>
+           </select>
+         </div>
+         <p id="comp-count" class="muted"></p>
+         <div id="comp-grid" class="comp-grid"></div>
+         <button id="comp-more" class="ghost more" hidden>Show more</button>
+       </div>
+     </div>
+     <div class="side-lists">
+       <section class="card"><h3 data-icon="heart">Wishlist</h3><div id="wishlist" class="mini-list"></div></section>
+       <section class="card"><h3 data-icon="clock">Recently viewed</h3><div id="recent" class="mini-list"></div></section>
+     </div>
+     <div id="compare-tray" class="compare-tray" hidden></div>
+   </div>
+
+   <div data-view="builds" hidden>
+     <div class="page-head">
+       <h1 class="page-title">My builds</h1>
+       <p class="muted">Saved in this browser. Tick two or three to compare them side by side. Accounts that sync across devices are coming later.</p>
+     </div>
+     <div id="builds-list" class="builds-list"></div>
+     <div id="builds-compare" class="builds-compare"></div>
+   </div>
+
+   <div data-view="assistant" hidden>
+     <div class="page-head">
+       <h1 class="page-title">PC assistant</h1>
+       <p class="muted">Ask about budgets, pairing, power and upgrades. Answers come only from our parts database and your current build, and say so when we don't know.</p>
+     </div>
+     <div class="chat card">
+       <div id="chat-log" class="chat-log" aria-live="polite"></div>
+       <div id="chat-suggest" class="chat-suggest"></div>
+       <form id="chat-form" class="chat-form">
+         <input id="chat-input" autocomplete="off" placeholder="e.g. Build me a gaming PC for £1,000" maxlength="300" required>
+         <button class="primary" data-icon="send">Ask</button>
+       </form>
+     </div>
+   </div>
   </main>
 
   <footer class="site-foot">
@@ -145,20 +245,37 @@
       </div>
     </form>
   </dialog>
+  <dialog id="part-dialog" class="wide"><div id="part-detail"></div></dialog>
+  <dialog id="report-dialog" class="wide"><div id="compat-report"></div></dialog>
+  <dialog id="save-dialog">
+    <form method="dialog" id="save-form">
+      <h3>Save this build</h3>
+      <label>Name
+        <input id="save-name" required maxlength="60" placeholder="e.g. My first gaming PC">
+      </label>
+      <p id="save-error" class="form-error" hidden></p>
+      <div class="dialog-actions">
+        <button value="cancel" formnovalidate class="link">Cancel</button>
+        <button value="new" id="save-as-new" class="ghost" hidden>Save as new</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
   <div id="toast" class="toast" hidden></div>
 
 
   <script src="vendor/floating-ui.core.umd.min.js"></script>
   <script src="vendor/floating-ui.dom.umd.min.js"></script>
-  <script src="site/icons.js?v=20261213c"></script>
+  <script src="site/icons.js?v=20261213m"></script>
   <script type="module">
     import autoAnimate from "./vendor/auto-animate.min.mjs";
     window.autoAnimate = autoAnimate;
     document.dispatchEvent(new Event("autoanimate-ready"));
   </script>
-  <script src="data/bundle.js?v=20261213c"></script>
-  <script src="src/compatibility.js?v=20261213c"></script>
-  <script src="src/budget.js?v=20261213c"></script>
-  <script src="site/app.js?v=20261213c"></script>
+  <script src="data/bundle.js?v=20261213m"></script>
+  <script src="src/compatibility.js?v=20261213m"></script>
+  <script src="src/budget.js?v=20261213m"></script>
+  <script src="site/app.js?v=20261213m"></script>
+  <script src="site/extra.js?v=20261213m"></script>
 </body>
 </html>

@@ -238,17 +238,70 @@
     setTimeout(() => search.focus(), 0);
   }
 
+  // Which parts each compatibility rule is about, so every row can show its own status.
+  const RULE_CATS = {
+    "cpu-socket": ["cpu", "motherboard"], "memory-type": ["memory", "motherboard"], "cpu-memory-type": ["cpu", "memory"],
+    "memory-slots": ["memory", "motherboard"], "mixed-memory-kits": ["memory"], "case-motherboard-size": ["motherboard", "case"],
+    "bios-update": ["motherboard", "cpu"], "chipset-generation": ["motherboard", "cpu"], "radiator-fit": ["cooler", "case"],
+    "gpu-length": ["gpu", "case"], "cooler-socket": ["cooler", "cpu"], "cooler-height": ["cooler", "case"], "cooler-capacity": ["cooler"],
+    "psu-too-small": ["psu"], "psu-low-headroom": ["psu"], "psu-size": ["psu", "case"], "m2-slots": ["storage", "motherboard"],
+    "maybe-no-cooler": ["cpu"], "cpu-bottleneck": ["cpu", "gpu"], "low-vram": ["gpu"], "low-ram": ["memory"],
+  };
+  // The part to swap when a rule fails (the one that's usually easiest or cheapest to change).
+  const FIX_CAT = {
+    "cpu-socket": "motherboard", "memory-type": "memory", "cpu-memory-type": "memory", "memory-slots": "memory",
+    "case-motherboard-size": "case", "chipset-generation": "motherboard", "radiator-fit": "cooler", "gpu-length": "case",
+    "cooler-socket": "cooler", "cooler-height": "cooler", "psu-too-small": "psu", "psu-low-headroom": "psu", "psu-size": "psu",
+    "m2-slots": "storage", "no-cooler": "cooler", "no-display-output": "gpu", "cooler-capacity": "cooler",
+  };
+  // Specs each kind of part needs before we can fully vouch for it. Missing ones mean "needs verification".
+  const KEY_SPECS = {
+    cpu: ["socket", "memoryTypes", "tdpW"], motherboard: ["socket", "formFactor", "memoryType", "memorySlots", "m2Slots"],
+    memory: ["type", "modules", "capacityGB"], gpu: ["lengthMm", "boardPowerW"], cooler: ["sockets", "maxTdpW"],
+    storage: ["interface"], psu: ["wattage", "formFactor"], case: ["supportedFormFactors", "maxGpuLengthMm", "maxCoolerHeightMm", "psuFormFactors"],
+  };
+  const missingSpecs = (key, part) => (KEY_SPECS[key] || []).filter((f) => part[f] == null);
+  function rowStatus(key, part, issues) {
+    if (!part) return null;
+    const mine = issues.filter((i) => (RULE_CATS[i.rule] || []).includes(key) || (i.rule === "no-cooler" && key === "cpu") || (i.rule === "no-display-output" && key === "cpu"));
+    if (mine.some((i) => i.severity === "error")) return { cls: "bad", text: "Won't work", icon: "error" };
+    if (mine.some((i) => i.severity === "warning")) return { cls: "warn", text: "Check this", icon: "warning" };
+    const miss = missingSpecs(key, part);
+    if (miss.length) return { cls: "verify", text: "Needs verification", icon: "info", title: `We don't have: ${miss.join(", ")}. Check the product page.` };
+    return { cls: "ok", text: "Compatible", icon: "ok" };
+  }
+  // Up to n parts that would clear an error, best first.
+  function alternativesFor(rule, n = 3) {
+    const key = FIX_CAT[rule];
+    if (!key) return [];
+    const cat = CATEGORIES.find((c) => c.key === key);
+    const current = state.ids[key] && partOf(key, state.ids[key]);
+    const ruleHits = (ids) => checkBuild(toBuild(ids)).issues.filter((i) => i.rule === rule && i.severity !== "info").length;
+    const now = errorCount(state.ids);
+    const target = current?.gamingScore ?? current?.wattage ?? null;
+    const cheapest = (p) => Math.min(priceFor(p.id, "new") ?? Infinity, usedLow(p.id) ?? Infinity);
+    return parts[cat.data]
+      .filter((p) => p.id !== current?.id)
+      .map((p) => { const ids = { ...state.ids, [key]: p.id }; return { p, hits: ruleHits(ids), errs: errorCount(ids) }; })
+      .filter((x) => x.hits === 0 && x.errs < Math.max(now, 1) + (current ? 0 : 1))
+      .sort((a, b) => a.errs - b.errs || cheapest(a.p) - cheapest(b.p)
+        || (target != null ? Math.abs((a.p.gamingScore ?? a.p.wattage ?? 0) - target) - Math.abs((b.p.gamingScore ?? b.p.wattage ?? 0) - target) : 0)
+        || (a.p.kind === "generic") - (b.p.kind === "generic"))
+      .slice(0, n).map((x) => ({ key, part: x.p }));
+  }
+
   // ---------- Builder rows ----------
   function renderRows(result) {
     const rows = $("rows");
     rows.innerHTML = "";
-    const errorText = result.issues.filter((i) => i.severity === "error").map((i) => i.message).join(" ");
     for (const cat of CATEGORIES) {
       const row = el("div", "row");
       const part = state.ids[cat.key] && partOf(cat.key, state.ids[cat.key]);
-      if (part && errorText.includes(part.name)) row.classList.add("has-error");
+      const st = rowStatus(cat.key, part, [...result.issues, ...pairingIssues()]);
+      if (st?.cls === "bad") row.classList.add("has-error");
       if (justPicked === cat.key) row.classList.add("picked");
 
+      if (!part) row.classList.add("empty");
       const label = el("div", "row-label");
       label.append(el("strong", null, cat.label), el("small", null, cat.help));
       const helpBtn = withIcon(el("button", "link help-btn", openGuide === cat.key ? "Hide help" : "What is this?"), "info");
@@ -256,9 +309,12 @@
       label.appendChild(helpBtn);
 
       const middle = el("div", "row-main");
+      middle.appendChild(label);
       row.appendChild(partVisual(cat.key, part));
       if (part) {
-        middle.append(el("div", "part-name", part.name));
+        const nameLine = el("div", "part-name", part.name);
+        if (st) { const chip = el("span", `row-status ${st.cls}`, st.text); chip.prepend(icon(st.icon)); if (st.title) chip.title = st.title; nameLine.append(chip); }
+        middle.append(nameLine);
         const specs = el("div", "specs");
         specs.appendChild(withTerms(specText(cat, part)));
         const report = el("button", "link report", "Report a wrong spec");
@@ -266,7 +322,7 @@
         specs.appendChild(report);
         middle.appendChild(specs);
         middle.appendChild(renderOffers(part));
-      } else middle.append(el("div", "muted", "Nothing picked yet"));
+      } else middle.append(el("div", "empty-note", "Nothing picked yet"));
 
       const actions = el("div", "row-actions");
       const choose = withIcon(el("button", "choose", part ? "Change" : "Choose"), part ? "change" : "search");
@@ -291,8 +347,8 @@
         cond.appendChild(b);
       }
       const side = el("div", "row-side");
-      side.append(cond, actions);
-      row.prepend(label);
+      if (part) side.append(cond);
+      side.append(actions);
       row.append(middle, side);
       rows.appendChild(row);
       if (openGuide === cat.key) {
@@ -341,19 +397,18 @@
   const SEARCH_SITES = [
     ["eBay", (q) => `https://www.ebay.co.uk/sch/i.html?_nkw=${q}&${EBAY_AFF}`],
     ["Amazon", (q) => `https://www.amazon.co.uk/s?k=${q}${AMAZON_TAG ? `&tag=${AMAZON_TAG}` : ""}`],
-    ["Facebook Marketplace", (q) => `https://www.facebook.com/marketplace/search/?query=${q}`],
+    ["FB Marketplace", (q) => `https://www.facebook.com/marketplace/search/?query=${q}`],
     ["Vinted", (q) => `https://www.vinted.co.uk/catalog?search_text=${q}`],
     ["Depop", (q) => `https://www.depop.com/search/?q=${q}`],
   ];
   function searchLinks(part) {
     const line = el("div", "search-links");
-    line.append(el("span", "muted", "Also check: "));
+    line.append(el("span", "muted", "Search on"));
     const q = encodeURIComponent(part.name.replace(/\(any brand\)/i, "").trim());
     SEARCH_SITES.forEach(([name, url], i) => {
-      const a = el("a", null, name);
+      const a = el("a", "chip", name);
       a.href = url(q); a.target = "_blank"; a.rel = "noopener sponsored";
       line.append(a);
-      if (i < SEARCH_SITES.length - 1) line.append(", ");
     });
     return line;
   }
@@ -432,7 +487,7 @@
   if (location.hash.startsWith("#build=")) {
     try {
       const o = b64.dec(location.hash.slice(7));
-      state.ids = {}; state.conditions = {};
+      state.ids = {}; state.conditions = {}; state.savedId = undefined;
       for (const cat of CATEGORIES) {
         const id = resolve(o.i?.[cat.key]);
         if (id && partOf(cat.key, id)) { state.ids[cat.key] = id; if (o.c?.[cat.key]) state.conditions[cat.key] = o.c[cat.key]; }
@@ -442,6 +497,7 @@
     history.replaceState(null, "", location.pathname + location.search);
   }
   withIcon($("share"), "share");
+  document.querySelectorAll("[data-icon]").forEach((n) => n.prepend(icon(n.dataset.icon)));
   animateList($("issues"));
   $("share").addEventListener("click", async () => {
     const ids = {}, c = {};
@@ -559,6 +615,8 @@
     $("mb-status").className = status.className.replace("status", "mb-status");
 
     renderPerf();
+    $("progress").textContent = `${picked} of ${CATEGORIES.length} parts picked`;
+    $("progress-bar").style.width = `${(picked / CATEGORIES.length) * 100}%`;
     $("share").disabled = !picked;
 
     const list = $("issues");
@@ -569,31 +627,50 @@
     }
     const order = { error: 0, warning: 1, info: 2 };
     issues.sort((a, b) => order[a.severity] - order[b.severity]);
-    syncList(list, issues, (i) => i.severity + "|" + i.message, (i) => {
+    lastIssues = issues;
+    syncList(list, issues, (i) => i.severity + "|" + i.message + "|" + Object.values(state.ids).join(","), (i) => {
       const li = el("li", i.severity);
       const head = el("strong", null, i.message);
       head.prepend(icon(i.severity === "error" ? "error" : i.severity === "warning" ? "warning" : "info"));
       li.append(head, el("p", null, i.why));
+      if (i.severity !== "info" || i.rule === "no-cooler") {
+        const alts = alternativesFor(i.rule);
+        if (alts.length) {
+          const fix = el("div", "fixes");
+          fix.append(el("span", "muted", "Try instead:"));
+          for (const a of alts) {
+            const b = el("button", "chip", a.part.name);
+            b.addEventListener("click", () => { state.ids[a.key] = a.part.id; delete state.conditions[a.key]; justPicked = a.key; update(); toast(`Swapped in the ${a.part.name}.`); });
+            fix.append(b);
+          }
+          li.append(fix);
+        }
+      }
       return li;
     });
   }
 
+  let lastIssues = [];
+  const listeners = [];
   function update() {
     save();
     const result = checkBuild(toBuild(state.ids));
     renderRows(result);
     renderSummary(result);
     justPicked = null;
+    for (const fn of listeners) fn(result);
   }
 
   function loadIds(ids, conditions = {}) {
+    state.savedId = undefined;
     state.ids = {};
     for (const [k, v] of Object.entries(ids)) state.ids[k] = resolve(Array.isArray(v) ? v[0] : v);
     state.conditions = {};
     for (const cat of CATEGORIES) { const id = state.ids[cat.key]; if (id && conditions[id]) state.conditions[cat.key] = conditions[id]; }
     openPicker = null;
     update();
-    document.querySelector(".builder").scrollIntoView({ behavior: "smooth" });
+    if (location.hash && location.hash !== "#/") location.hash = "#/";
+    setTimeout(() => document.querySelector(".builder").scrollIntoView({ behavior: "smooth" }), 30);
   }
 
   // ---------- Modes ----------
@@ -603,18 +680,48 @@
     $("mode-budget").hidden = btn.dataset.mode !== "budget";
   }));
 
-  for (const t of templates) {
+  // Templates: high-end featured on top, then AMD and Intel side by side so they're clearly separate.
+  function templateCard(t, featured) {
     const ids = Object.entries(t.parts).map(([k, v]) => [k, resolve(Array.isArray(v) ? v[0] : v)]);
-    const card = el("div", "card");
-    card.append(el("h3", null, t.name));
+    const card = el("div", "card tpl" + (featured ? " featured" : ""));
+    const tier = /high/.test(t.id) ? "High-end" : /mid/.test(t.id) ? "Mid-range" : "Budget";
+    const brand = /^intel/.test(t.id) ? "Intel" : /^amd/.test(t.id) ? "AMD" : null;
+    const top = el("div", "tpl-top");
+    top.append(el("span", "tpl-tier", tier));
+    if (featured && brand) top.append(el("span", `wordmark ${brand.toLowerCase()}`, brand));
+    card.append(top, el("h3", null, t.name));
     const newTotal = ids.reduce((s, [, id]) => s + (priceFor(id, "new") ?? NaN), 0);
     card.append(el("div", "muted", Number.isNaN(newTotal) ? "Prices appear once live prices are on" : `${gbp(newTotal)} new today`));
     const ul = el("ul");
-    for (const [k, id] of ids) if (["cpu", "gpu", "memory"].includes(k)) ul.append(el("li", null, partOf(k, id)?.name || id));
+    for (const [k, id] of ids) if (["cpu", "gpu", "memory"].includes(k)) {
+      const li = el("li");
+      li.append(icon(k), partOf(k, id)?.name || id);
+      ul.append(li);
+    }
     const use = el("button", "primary", "Use this build");
     use.addEventListener("click", () => loadIds(t.parts));
     card.append(ul, use);
-    $("templates").appendChild(card);
+    return card;
+  }
+  {
+    const box = $("templates");
+    const high = templates.filter((t) => /high/.test(t.id)).sort((a, b) => (/^amd/.test(a.id) ? 0 : 1) - (/^amd/.test(b.id) ? 0 : 1));
+    const brands = [["AMD", (t) => /^amd/.test(t.id) && !/high/.test(t.id)], ["Intel", (t) => /^intel/.test(t.id) && !/high/.test(t.id)]];
+    const featured = el("div", "tpl-featured");
+    for (const t of high) featured.appendChild(templateCard(t, true));
+    const cols = el("div", "tpl-cols");
+    for (const [brand, test] of brands) {
+      const col = el("div", `tpl-col tpl-${brand.toLowerCase()}`);
+      const head = el("h3", "tpl-brand");
+      head.append(el("span", `wordmark ${brand.toLowerCase()}`, brand), "builds");
+      col.append(head);
+      for (const t of templates.filter(test)) col.appendChild(templateCard(t, false));
+      cols.appendChild(col);
+    }
+    const rest = templates.filter((t) => !high.includes(t) && !brands.some(([, test]) => test(t)));
+    for (const t of rest) cols.firstChild.appendChild(templateCard(t, false));
+    if (high.length) box.appendChild(featured);
+    box.appendChild(cols);
   }
 
   $("budget-form").addEventListener("submit", (e) => {
@@ -668,6 +775,11 @@
     $("consent").hidden = false;
     $("consent-ok").addEventListener("click", () => { store.set("pcb-notice-ok", true); $("consent").hidden = true; });
   }
+  // Shared with site/extra.js (components, saved builds, assistant).
+  window.YK = { CATEGORIES, GUIDES, parts, prices, usedInfo, live, catalog, templates, state, byId, partOf, priceFor, usedLow, usedHigh, usedRange, gbp, el, icon, withIcon,
+    partVisual, specText, withTerms, toBuild, checkBuild, estimatePower: window.Compatibility.estimatePower, perfOf, pairingIssues, TIERS, conditionFor, missingSpecs,
+    alternativesFor, errorCount, store, toast, b64, TERMS, syncList, animateList, loadIds, resolve, pickBuild, SEARCH_SITES, KEY_SPECS,
+    issues: () => lastIssues, onUpdate: (fn) => listeners.push(fn), update: () => update(), setJustPicked: (k) => (justPicked = k) };
   document.body.classList.add("entering");
   update();
   if (sharedLoaded) toast("Loaded a shared build. Change anything you like.");
