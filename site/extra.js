@@ -57,6 +57,13 @@
     if (h.startsWith("#/")) scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   }
   addEventListener("hashchange", route);
+  // The logo always goes home: switch to the builder if needed, otherwise scroll back to the top.
+  document.querySelector(".brand")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    if (location.hash !== "#/") location.hash = "#/";
+    else route();
+    scrollTo({ top: 0, behavior: "smooth" });
+  });
   // "Start building" jumps to the start section on the home view.
   document.querySelector('.hero-cta a[href="#start"]')?.addEventListener("click", (e) => {
     e.preventDefault();
