@@ -76,6 +76,9 @@ function addEbay(catalog, ebay, used) {
     for (const g of groupListings(category, byCondition.new)) {
       const best = g.listings[0];
       const target = catalog[category].get(g.key) || [...catalog[category].values()].find((p) => p.kind !== "product" && p.usedKey === g.key);
+      // A new part listed far below what used ones sell for is an accessory or a scam, not the part.
+      const usedMedian = used[g.key]?.median;
+      if (usedMedian && best && best.price < usedMedian * 0.5) continue;
       if (target && best) target.offers.push({ shop: "eBay", price: best.price, delivery: 0, url: best.url, inStock: true, condition: "new", typical: g.stats.median });
     }
   }

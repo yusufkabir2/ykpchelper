@@ -214,7 +214,8 @@ function parsePsu(title) {
 
 // ---------- Storage ----------
 function parseStorage(title) {
-  const tb = title.match(/(\d+(?:\.\d+)?)\s*TB/i), gb = title.match(/(\d{3,4})\s*GB/i);
+  // word boundaries so model codes like "SD8TB8U-256G" don't read as 8TB
+  const tb = title.match(/(?<![\w.])(\d+(?:\.\d+)?)\s*TB\b/i), gb = title.match(/(?<![\w.])(\d{3,4})\s*GB\b/i);
   const capacityGB = tb ? Math.round(Number(tb[1]) * 1000) : gb ? Number(gb[1]) : null;
   if (!capacityGB) return null;
   if (/external|portable|usb/i.test(title)) return null;

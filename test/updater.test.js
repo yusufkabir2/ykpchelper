@@ -31,7 +31,7 @@ test("used price range ignores silly listings", () => {
 test("used GPU listings group by chip, junk is dropped", () => {
   const groups = groupListings("gpus", used([
     ["MSI RTX 3070 Gaming X Trio 8GB", 260], ["ASUS TUF RTX 3070 OC", 280], ["Zotac RTX 3070 Twin Edge", 250],
-    ["RTX 3070 FAULTY for parts", 40], ["EVGA GTX 1080 Ti FTW3", 170], ["GTX 1080 Ti Founders", 160],
+    ["RTX 3070 FAULTY for parts", 40], ["EVGA GTX 1080 Ti FTW3", 170], ["GTX 1080 Ti Founders", 160], ["Gigabyte GTX 1080 Ti", 165],
   ]));
   const byKey = Object.fromEntries(groups.map((g) => [g.key, g]));
   assert.strictEqual(byKey["gpu-rtx-3070"].stats.count, 3);
@@ -46,8 +46,8 @@ test("catalog merges shops, eBay and hand-checked parts", () => {
   B.addShopProducts(cat, parseCsv(CSV).map(fromRow).filter(Boolean));
   const usedRanges = {};
   B.addEbay(cat, {
-    cpus: { used: used([["AMD Ryzen 7 9800X3D", 360], ["Ryzen 7 9800X3D AM5 CPU", 380], ["AMD Ryzen 5 3600", 45], ["Ryzen 5 3600 CPU", 50]]), new: [] },
-    gpus: { used: used([["RTX 3070 Gaming", 260], ["RTX 3070 OC", 270]]), new: [] },
+    cpus: { used: used([["AMD Ryzen 7 9800X3D", 360], ["Ryzen 7 9800X3D AM5 CPU", 380], ["AMD Ryzen 7 9800X3D processor", 370], ["AMD Ryzen 5 3600", 45], ["Ryzen 5 3600 CPU", 50], ["Ryzen 5 3600 boxed", 48]]), new: [] },
+    gpus: { used: used([["RTX 3070 Gaming", 260], ["RTX 3070 OC", 270], ["RTX 3070 Twin", 255]]), new: [] },
   }, usedRanges);
   const parts = B.finish(cat);
   const x3d = parts.cpus.find((p) => p.id === "amd-ryzen-7-9800x3d");
@@ -59,4 +59,27 @@ test("catalog merges shops, eBay and hand-checked parts", () => {
   assert.strictEqual(ram.newPrice, 389.99); // out-of-stock shop not used for the price
   assert.ok(parts.gpus.find((p) => p.name.startsWith("MSI GeForce RTX 5070 Ti")).usedKey === "gpu-rtx-5070-ti");
   assert.strictEqual(parts.gpus.filter((p) => p.id === "gpu-rtx-3070").length, 1);
+});
+
+test("case and cooler listings match only the exact hand-checked model", () => {
+  const { keyFor } = require("../updater/group");
+  assert.equal(keyFor("cases", "Corsair 4000D Airflow Mid Tower ATX Case Black")?.key, "corsair-4000d-airflow");
+  assert.equal(keyFor("cases", "Lian Li O11 Dynamic EVO XL"), null);
+  assert.equal(keyFor("coolers", "Arctic Liquid Freezer III Pro 360 A-RGB AIO")?.key, "arctic-lf3-pro-360");
+  assert.equal(keyFor("coolers", "Noctua NH-D15 G2"), null);
+  assert.equal(keyFor("cases", "Fractal North glass side panel replacement"), null);
+});
+
+test("cheap accessories and server PSUs don't become part prices", () => {
+  const { keyFor } = require("../updater/group");
+  const S = require("../updater/specs");
+  assert.equal(keyFor("psus", "SuperMicro PWS-1K02A-1R 1000W 1U 80 Plus Titanium Redundant Power Supply"), null);
+  assert.equal(S.parseStorage("SanDisk X400 256GB 2.5in SATA Internal SSD SD8TB8U-256G-1001").capacityGB, 256);
+  const cat = B.emptyCatalog(); B.seedFromTables(cat);
+  const usedRanges = {};
+  B.addEbay(cat, { gpus: {
+    used: used([["RTX 4090 Gaming OC 24GB", 1500], ["RTX 4090 Trinity", 1550], ["RTX 4090 Suprim", 1600]]),
+    new: used([["RTX 4090 power cable 12VHPWR", 28], ["RTX 4090 GPU support bracket", 25], ["RTX 4090 sag holder", 29]]) } }, usedRanges);
+  const gpu = B.finish(cat).gpus.find((p) => p.id === "gpu-rtx-4090");
+  assert.strictEqual(gpu.newPrice, null);
 });

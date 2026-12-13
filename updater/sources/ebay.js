@@ -26,7 +26,7 @@ async function search(token, { query, category, condition, limit = 200 }) {
   const filter = [`conditionIds:{${CONDITION[condition]}}`, "buyingOptions:{FIXED_PRICE|BEST_OFFER}", "itemLocationCountry:GB", "priceCurrency:GBP"].join(",");
   const url = new URL("https://api.ebay.com/buy/browse/v1/item_summary/search");
   url.searchParams.set("q", query);
-  url.searchParams.set("category_ids", CATEGORY_IDS[category]);
+  if (CATEGORY_IDS[category]) url.searchParams.set("category_ids", CATEGORY_IDS[category]);
   url.searchParams.set("filter", filter);
   url.searchParams.set("limit", String(limit));
   // With our affiliate campaign id, eBay returns tracked links (itemAffiliateWebUrl) that earn commission.
@@ -43,6 +43,8 @@ async function search(token, { query, category, condition, limit = 200 }) {
   }));
 }
 
+const handNames = (file) => require(`../../data/${file}.json`).map((p) => p.name.replace(/\(.*?\)/g, "").trim());
+
 // Broad searches that find almost every part people sell, old and new.
 function discoveryQueries() {
   return {
@@ -51,6 +53,9 @@ function discoveryQueries() {
     memory: ["DDR4 8GB", "DDR4 16GB", "DDR4 32GB", "DDR4 64GB", "DDR5 16GB", "DDR5 32GB", "DDR5 48GB", "DDR5 64GB", "DDR3 8GB", "DDR3 16GB"],
     motherboards: ["B450", "B550", "X570", "A520", "B650", "X670", "B850", "X870", "A620", "B460", "B560", "Z490", "Z590", "B660", "B760", "Z690", "Z790", "B860", "Z890", "B360", "Z390", "Z370"],
     psus: ["550W PSU", "650W PSU", "750W PSU", "850W PSU", "1000W PSU", "1200W PSU"],
+    // Exact model searches for the hand-checked cases and coolers (no eBay category: titles are matched instead).
+    cases: handNames("cases"),
+    coolers: handNames("coolers"),
     storage: ["NVMe 500GB", "NVMe 1TB", "NVMe 2TB", "NVMe 4TB", "SATA SSD 500GB", "SATA SSD 1TB", "SATA SSD 2TB"],
   };
 }
@@ -59,7 +64,9 @@ async function collect(log = console.log) {
   const token = await getToken();
   if (!token) { log("eBay: no EBAY_CLIENT_ID/EBAY_CLIENT_SECRET set, skipping"); return null; }
   const out = {};
-  // Broad searches overlap ("Ryzen 3" and "Ryzen 5" both return the same listing), so keep each listing once.
+  const handNames = (file) => require(`../../data/${file}.json`).map((p) => p.name.replace(/\(.*?\)/g, "").trim());
+
+// Broad searches overlap ("Ryzen 3" and "Ryzen 5" both return the same listing), so keep each listing once.
   const seen = new Set();
   const fresh = (l) => { const k = l.itemId || l.url; if (seen.has(k)) return false; seen.add(k); return true; };
   for (const [category, queries] of Object.entries(discoveryQueries())) {
