@@ -702,6 +702,7 @@
       }
       box.append(ot);
     } else box.append(el("p", "muted", "No live shop prices yet. They switch on once our UK shop feeds are approved. Meanwhile you can search these sites:"));
+    box.append(Y.amazonButton(p));
     const links = el("div", "search-links");
     const q = encodeURIComponent(p.name.replace(/\(any brand\)/i, "").trim());
     for (const [name, url] of Y.SEARCH_SITES) { const a = el("a", "chip", name); a.href = url(q); a.target = "_blank"; a.rel = "noopener sponsored"; links.append(a); }

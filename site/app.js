@@ -390,6 +390,7 @@
       box.appendChild(d);
     }
     if (!shops.length && !u) box.append(el("span", "muted", "No live price yet"));
+    box.appendChild(amazonButton(part));
     box.appendChild(searchLinks(part));
     return box;
   }
@@ -406,6 +407,14 @@
     ["Vinted", (q) => `https://www.vinted.co.uk/catalog?search_text=${q}`],
     ["Depop", (q) => `https://www.depop.com/search/?q=${q}`],
   ];
+  // A clear Amazon button on every part. Amazon has no live prices for us until the Creators API,
+  // so this opens Amazon's own search (with our Associates tag) where the buyer sees today's price.
+  const amazonUrl = (part) => SEARCH_SITES.find(([n]) => n === "Amazon")[1](encodeURIComponent(part.name.replace(/\(any brand\)/i, "").trim()));
+  function amazonButton(part) {
+    const a = el("a", "amazon-btn", "Check price on Amazon");
+    a.href = amazonUrl(part); a.target = "_blank"; a.rel = "noopener sponsored";
+    return a;
+  }
   function searchLinks(part) {
     const line = el("div", "search-links");
     line.append(el("span", "muted", "Search on"));
@@ -783,7 +792,7 @@
   // Shared with site/extra.js (components, saved builds, assistant).
   window.YK = { CATEGORIES, GUIDES, parts, prices, usedInfo, live, catalog, templates, state, byId, partOf, priceFor, usedLow, usedHigh, usedRange, usedLabel, gbp, el, icon, withIcon,
     partVisual, specText, withTerms, toBuild, checkBuild, estimatePower: window.Compatibility.estimatePower, perfOf, pairingIssues, TIERS, conditionFor, missingSpecs,
-    alternativesFor, errorCount, store, toast, b64, TERMS, syncList, animateList, loadIds, resolve, pickBuild, SEARCH_SITES, KEY_SPECS,
+    alternativesFor, errorCount, store, toast, b64, TERMS, syncList, animateList, loadIds, resolve, pickBuild, SEARCH_SITES, amazonButton, KEY_SPECS,
     issues: () => lastIssues, onUpdate: (fn) => listeners.push(fn), update: () => update(), setJustPicked: (k) => (justPicked = k) };
   document.body.classList.add("entering");
   update();
