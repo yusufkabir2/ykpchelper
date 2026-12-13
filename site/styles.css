@@ -760,3 +760,15 @@ a.amazon-btn:hover, .offers a.amazon-btn:hover { background: #37475a; color: #ff
 a.amazon-btn::after { content: "↗"; font-weight: 400; }
 
 .used-caution { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid #d97706; background: rgba(217,119,6,.08); border-radius: 6px; font-size: 13px; line-height: 1.45; }
+
+/* Accounts */
+.account-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line, #e3e7ef); background: transparent; color: inherit; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer; }
+.account-btn:hover { border-color: var(--accent); color: var(--accent); }
+.account-btn .avatar { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: 0 -8px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 13px; }
+.account-dialog label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; }
+.account-dialog input { font: inherit; font-weight: 400; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line, #d7dce6); background: transparent; color: inherit; }
+.account-links { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; font-size: 14px; }
+.form-ok { margin: 0; color: #15803d; font-size: 14px; }
+.account-panel { display: grid; gap: 10px; }
+.account-panel p { margin: 0; }
+.account-panel .danger { color: #c62828; justify-self: start; font-size: 13px; }

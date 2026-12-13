@@ -1168,6 +1168,9 @@
     if (cat && state.ids[cat.key]) openPart(cat.key, state.ids[cat.key]);
   });
 
+  // Saved builds or wishlist changed from the account (another device): redraw.
+  window.addEventListener("yk:synced", () => { renderStrip(); renderers[document.body.dataset.route]?.(); });
+
   renderStrip();
   route();
 })();
