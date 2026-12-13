@@ -75,7 +75,11 @@ export async function onRequestPost({ request, env }) {
   }
 }
 
+// Tidy up common paste mistakes: spaces/newlines, surrounding quotes, or a leading "ANTHROPIC_API_KEY=".
+const cleanKey = (k) => String(k || "").trim().replace(/^ANTHROPIC_API_KEY\s*=\s*/i, "").replace(/^["']|["']$/g, "").trim();
+
 async function askClaude(env, history, userTurn) {
+  const apiKey = cleanKey(env.ANTHROPIC_API_KEY);
   // The Messages API needs the first message to be from the user; drop a leading assistant turn if any.
   const msgs = [...history, userTurn];
   while (msgs.length && msgs[0].role !== "user") msgs.shift();
@@ -84,12 +88,13 @@ async function askClaude(env, history, userTurn) {
   try {
     r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      headers: { "content-type": "application/json", "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2026-10-21" },
+      headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2026-10-21" },
       body: JSON.stringify({ model, max_tokens: 2000, system: SYSTEM, output_config: { effort: "low" }, messages: msgs }),
     });
   } catch { return json({ error: "ai-error" }, 502); }
   if (r.status === 429) return json({ error: "rate-limited" }, 429);
-  if (r.status === 401) return json({ error: "bad-key" }, 502); // ANTHROPIC_API_KEY is wrong or revoked
+  // Wrong or revoked key. The hint says only whether it looks like an API key, never the key itself.
+  if (r.status === 401) return json({ error: "bad-key", looksLikeApiKey: /^sk-ant-api\d\d-/.test(apiKey), length: apiKey.length }, 502);
   if (r.status === 402 || r.status === 403) return json({ error: "daily-limit" }, 429);
   if (!r.ok) return json({ error: "ai-error", status: r.status }, 502);
   const data = await r.json().catch(() => null);
