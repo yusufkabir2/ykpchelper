@@ -34,3 +34,5 @@ The Assistant page calls `/api/assistant` (`functions/api/assistant.js`, a Cloud
 It uses Claude (`claude-haiku-5-5`) when the `ANTHROPIC_API_KEY` secret is set in the Pages project,
 otherwise Workers AI if an `AI` binding exists, otherwise the browser falls back to the built-in rules.
 Secrets only take effect after a new deployment.
+The key value must be the bare key (starts `sk-ant-api03-`, about 108 characters), saved as a Secret under Production.
+If the assistant answers from rules only, `POST /api/assistant` returns `{"error":"bad-key"}` when the key is rejected.
