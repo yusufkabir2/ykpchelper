@@ -300,7 +300,7 @@
     const rows = $("rows");
     rows.innerHTML = "";
     for (const cat of CATEGORIES) {
-      const row = el("div", "row");
+      const row = el("div", "row"); row.dataset.cat = cat.key;
       const part = state.ids[cat.key] && partOf(cat.key, state.ids[cat.key]);
       const st = rowStatus(cat.key, part, [...result.issues, ...pairingIssues()]);
       if (st?.cls === "bad") row.classList.add("has-error");
@@ -327,6 +327,7 @@
         specs.appendChild(report);
         middle.appendChild(specs);
         middle.appendChild(renderOffers(part));
+        if (conditionFor(cat.key, part.id) === "used" && USED_CAUTION[cat.key]) middle.append(el("p", "used-caution", USED_CAUTION[cat.key]));
       } else middle.append(el("div", "empty-note", "Nothing picked yet"));
 
       const actions = el("div", "row-actions");
@@ -394,6 +395,13 @@
     box.appendChild(searchLinks(part));
     return box;
   }
+
+  // Parts where buying used carries real risk. Shown when the person picks "Used" for that part.
+  const USED_CAUTION = {
+    psu: "Careful with used power supplies: they wear out with age, and a failing one can damage other parts. Buy one under 5 years old with warranty left, from a known brand, or buy new.",
+    cooler: "Check with the seller that the mounting bracket for your CPU socket is included. Used coolers often come without the AM5/AM4 or Intel LGA1700/1851 bracket, and it won't fit without it.",
+    storage: "Careful with used SSDs: they wear out the more they're written to, and could hold the last owner's data. Ask the seller for a health check (CrystalDiskInfo) showing 90%+ health, and keep important files backed up.",
+  };
 
   // Search links for places without a price feed. Amazon links carry our Associates tag once we have one,
   // which is how we earn the sales Amazon requires before it gives live price access.

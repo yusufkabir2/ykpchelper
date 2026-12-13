@@ -758,3 +758,5 @@ a.amazon-btn, .offers a.amazon-btn { display: inline-flex; align-items: center; 
   background: #232f3e; color: #fff; border: 0; font-weight: 600; font-size: 13px; text-decoration: none; }
 a.amazon-btn:hover, .offers a.amazon-btn:hover { background: #37475a; color: #fff; }
 a.amazon-btn::after { content: "↗"; font-weight: 400; }
+
+.used-caution { margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid #d97706; background: rgba(217,119,6,.08); border-radius: 6px; font-size: 13px; line-height: 1.45; }
