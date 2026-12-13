@@ -32,6 +32,7 @@
     if (/not confirmed/i.test(m)) return "Please confirm your email first. Check your inbox for the link we sent.";
     if (/already registered|already exists/i.test(m)) return "There's already an account with that email. Try signing in.";
     if (/password.*(at least|short|weak)/i.test(m)) return "Please use a longer password (at least 8 characters).";
+    if (/database error saving new user/i.test(m)) return "That username is taken. Try another.";
     if (/rate limit|too many/i.test(m)) return "Too many tries. Please wait a minute and try again.";
     return m;
   }
@@ -39,7 +40,7 @@
     session = s && s.access_token ? {
       access_token: s.access_token, refresh_token: s.refresh_token,
       expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (Number(s.expires_in) || 3600),
-      user: s.user ? { id: s.user.id, email: s.user.email } : session?.user,
+      user: s.user ? { id: s.user.id, email: s.user.email, username: s.user.user_metadata?.username || session?.user?.username } : session?.user,
     } : null;
     if (session) store.set(SESSION, session); else { try { localStorage.removeItem(SESSION); } catch { /* ignore */ } }
     renderButton();
@@ -84,6 +85,37 @@
     if (!res.ok) throw new Error(`sync ${res.status}`);
     return method === "GET" ? res.json() : null;
   }
+  async function rpc(name, args, auth_ = false) {
+    const t = auth_ ? await token() : null;
+    const res = await fetch(`${URL_}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", ...(t ? { Authorization: `Bearer ${t}` } : {}) }, body: JSON.stringify(args || {}) });
+    if (!res.ok) throw new Error(`rpc ${res.status}`);
+    return res.status === 204 ? null : res.json();
+  }
+  const USERNAME = /^[a-z0-9_]{3,20}$/;
+  const cleanName = (n) => String(n || "").trim().replace(/^@/, "").toLowerCase();
+  async function loadProfile() {
+    try {
+      const t = await token();
+      const res = await fetch(`${URL_}/rest/v1/profiles?select=username&id=eq.${session.user.id}`, { headers: { apikey: KEY, Authorization: `Bearer ${t}` } });
+      const rows = res.ok ? await res.json() : [];
+      session.user.username = rows[0]?.username || null;
+      setSession(session);
+      if (!session.user.username) setTimeout(usernameForm, 300); // accounts made before usernames existed
+    } catch { /* offline */ }
+  }
+  async function saveUsername(raw) {
+    const name = cleanName(raw);
+    if (!USERNAME.test(name)) throw new Error("Usernames are 3–20 letters, numbers or underscores.");
+    const t = await token();
+    const res = await fetch(`${URL_}/rest/v1/profiles?on_conflict=id`, {
+      method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${t}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ id: session.user.id, username: name }),
+    });
+    if (res.status === 409) throw new Error("That username is taken. Try another.");
+    if (!res.ok) throw new Error("Couldn't save the username. Please try again.");
+    session.user.username = name; setSession(session);
+  }
+
   async function push() {
     if (!session) return;
     try {
@@ -119,8 +151,10 @@
   function renderButton() {
     btn.textContent = "";
     if (session?.user?.email) {
-      btn.append(el("span", "avatar", session.user.email[0].toUpperCase()));
-      btn.setAttribute("aria-label", `Account: ${session.user.email}`);
+      const name = session.user.username;
+      btn.append(el("span", "avatar", (name || session.user.email)[0].toUpperCase()));
+      if (name) btn.append(el("span", "account-name", name));
+      btn.setAttribute("aria-label", `Account: ${name || session.user.email}`);
     } else { btn.append("Sign in"); btn.setAttribute("aria-label", "Sign in or create an account"); }
   }
   renderButton();
@@ -133,6 +167,7 @@
     const l = el("label", null, label);
     const i = el("input"); i.type = type; i.name = name; i.required = true; i.autocomplete = auto;
     if (type === "password") i.minLength = 8;
+    if (name === "username") { i.minLength = 3; i.maxLength = 20; i.pattern = "@?[A-Za-z0-9_]{3,20}"; i.title = "3–20 letters, numbers or underscores"; i.autocapitalize = "none"; i.spellcheck = false; }
     l.append(i); return l;
   }
   function form(title, intro, fields, submitText, onSubmit, links = []) {
@@ -163,14 +198,17 @@
     [field("Email", "email", "email", "email"), field("Password", "password", "password", "current-password")], "Sign in",
     async ({ email, password }) => {
       setSession(await auth("token?grant_type=password", { email, password }));
-      dlg.close(); toast("Signed in. Your builds are syncing."); await pull({ merge: true });
+      dlg.close(); toast("Signed in. Your builds are syncing."); await pull({ merge: true }); await loadProfile();
     },
     [["Create an account", signUpForm], ["Forgot password?", resetForm]]);
 
   const signUpForm = () => form("Create an account", "We only store your email and the builds you save.",
-    [field("Email", "email", "email", "email"), field("Password (8+ characters)", "password", "password", "new-password")], "Create account",
-    async ({ email, password }) => {
-      const d = await auth(`signup?redirect_to=${encodeURIComponent(redirectTo())}`, { email, password });
+    [field("Username", "text", "username", "username"), field("Email", "email", "email", "email"), field("Password (8+ characters)", "password", "password", "new-password")], "Create account",
+    async ({ username, email, password }) => {
+      const name = cleanName(username);
+      if (!USERNAME.test(name)) throw new Error("Usernames are 3–20 letters, numbers or underscores.");
+      if (await rpc("username_available", { name }).catch(() => true) === false) throw new Error("That username is taken. Try another.");
+      const d = await auth(`signup?redirect_to=${encodeURIComponent(redirectTo())}`, { email, password, data: { username: name } });
       if (d.access_token) { setSession(d); dlg.close(); toast("Account created."); await pull({ merge: true }); return; }
       return "Nearly done: we've emailed you a link. Click it to confirm your email, then you're signed in.";
     },
@@ -184,6 +222,10 @@
     },
     [["Back to sign in", signInForm]]);
 
+  const usernameForm = () => form("Choose a username", "This is the name shown on your account.",
+    [field("Username", "text", "username", "username")], "Save username",
+    async ({ username }) => { await saveUsername(username); dlg.close(); toast(`You're @${session.user.username}.`); });
+
   const newPasswordForm = () => form("Choose a new password", null,
     [field("New password (8+ characters)", "password", "password", "new-password")], "Save password",
     async ({ password }) => {
@@ -196,7 +238,9 @@
   function accountPanel() {
     dlg.textContent = "";
     const box = el("div", "account-panel");
-    box.append(el("h3", null, "Your account"), el("p", "muted", `Signed in as ${session.user.email}`),
+    const change = el("button", "link", session.user.username ? "Change username" : "Choose a username");
+    change.addEventListener("click", usernameForm);
+    box.append(el("h3", null, session.user.username ? `@${session.user.username}` : "Your account"), el("p", "muted", `Signed in as ${session.user.email}`), change,
       el("p", null, `${store.get("pcb-saved", []).length} saved builds, synced to your account.`));
     const out = el("button", "ghost", "Sign out");
     out.addEventListener("click", async () => {
@@ -225,8 +269,8 @@
 
   // ---------- Start ----------
   if (session) {
-    if (!session.user) auth("user", null, session.access_token).then((u) => { session.user = { id: u.id, email: u.email }; setSession(session); return pull({ merge: true }); }).catch(() => setSession(null));
-    else pull({ merge: false });
+    if (!session.user) auth("user", null, session.access_token).then((u) => { session.user = { id: u.id, email: u.email, username: u.user_metadata?.username }; setSession(session); return pull({ merge: true }); }).then(loadProfile).catch(() => setSession(null));
+    else pull({ merge: false }).then(loadProfile);
   }
   if (recovery) setTimeout(newPasswordForm, 300);
   else if (hash.get("type") === "signup") setTimeout(() => toast("Email confirmed. You're signed in."), 300);
