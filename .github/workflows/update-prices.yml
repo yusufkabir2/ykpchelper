@@ -23,6 +23,13 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Keep the accounts database awake
+        # Free Supabase projects pause after a week with no activity. A tiny read every 6 hours prevents that.
+        continue-on-error: true
+        run: |
+          URL=$(node -e "global.window={};require('./site/config.js');process.stdout.write(window.YK_CONFIG.SUPABASE_URL)")
+          KEY=$(node -e "global.window={};require('./site/config.js');process.stdout.write(window.YK_CONFIG.SUPABASE_ANON_KEY)")
+          if [ -n "$URL" ]; then curl -fsS -o /dev/null -w "Supabase: %{http_code}\n" -H "apikey: $KEY" "$URL/rest/v1/user_data?select=user_id&limit=1"; fi
       - name: Fetch live prices
         run: npm run update
         env:
