@@ -89,6 +89,7 @@ async function askClaude(env, history, userTurn) {
     });
   } catch { return json({ error: "ai-error" }, 502); }
   if (r.status === 429) return json({ error: "rate-limited" }, 429);
+  if (r.status === 401) return json({ error: "bad-key" }, 502); // ANTHROPIC_API_KEY is wrong or revoked
   if (r.status === 402 || r.status === 403) return json({ error: "daily-limit" }, 429);
   if (!r.ok) return json({ error: "ai-error", status: r.status }, 502);
   const data = await r.json().catch(() => null);
