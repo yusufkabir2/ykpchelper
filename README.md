@@ -27,3 +27,10 @@ Without keys the site still works: every part is searchable, prices show as "no 
 - `index.html`, `site/` the website. `src/compatibility.js` the rules. `src/budget.js` budget build picker.
 - `updater/` price and catalogue updater. `data/bundle.js` is generated so the site also opens straight from disk.
 - `data/sample-prices.json` only used by tests.
+
+## AI assistant
+
+The Assistant page calls `/api/assistant` (`functions/api/assistant.js`, a Cloudflare Pages Function).
+It uses Claude (`claude-haiku-5-5`) when the `ANTHROPIC_API_KEY` secret is set in the Pages project,
+otherwise Workers AI if an `AI` binding exists, otherwise the browser falls back to the built-in rules.
+Secrets only take effect after a new deployment.
