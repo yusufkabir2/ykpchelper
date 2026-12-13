@@ -16,7 +16,7 @@
   const prices = {};
   for (const list of Object.values(parts)) for (const p of list) {
     const u = usedInfo[p.usedKey];
-    if (p.newPrice != null || u) prices[p.id] = { new: p.newPrice ?? null, used: u ? { low: u.low, high: u.high } : null };
+    if (p.newPrice != null || u) prices[p.id] = { new: p.newPrice ?? null, used: u ? { low: u.low, high: u.high, count: u.count } : null };
   }
 
   const CATEGORIES = [
@@ -144,7 +144,12 @@
   const priceFor = (id, c) => { if (c === "owned") return 0; const p = prices[id]; if (!p) return null; return c === "new" ? p.new : typicalUsed(p.used); };
   const usedLow = (id) => prices[id]?.used?.low ?? null;
   const usedHigh = (id) => prices[id]?.used?.high ?? null;
-  const usedRange = (id) => usedLow(id) == null ? null : `${gbp(usedLow(id))}–${gbp(usedHigh(id))}`;
+  // Used prices are a range, never one fixed price. With one listing (or all listings the same) say so plainly.
+  const usedRange = (id) => { const u = prices[id]?.used; if (!u || u.low == null) return null;
+    if (u.count === 1) return `${gbp(u.low)} (1 listing)`;
+    return u.low === u.high ? `about ${gbp(u.low)}` : `${gbp(u.low)}–${gbp(u.high)}`; };
+  const usedLabel = (id) => { const u = prices[id]?.used; if (!u || u.low == null) return null;
+    return u.count === 1 ? `1 used listing · ${gbp(u.low)}` : `${usedRange(id)} used`; };
 
   function toBuild(ids) {
     const get = (key) => (ids[key] ? partOf(key, ids[key]) : undefined);
@@ -225,7 +230,7 @@
         left.append(el("strong", null, p.name), el("small", null, specText(cat, p)));
         const right = el("span", "r-price");
         const n = priceFor(p.id, "new"), u = usedRange(p.id);
-        right.append(el("span", null, n != null ? `${gbp(n)} new` : "–"), el("small", null, u ? `${u} used` : "no used price yet"));
+        right.append(el("span", null, n != null ? `${gbp(n)} new` : "–"), el("small", null, u ? usedLabel(p.id) : "no used price yet"));
         if (!fitNow.get(p.id)) left.append(el("em", "nofit", "✖ Won't fit your build"));
         btn.append(partVisual(cat.key, p, "sm"), left, right);
         btn.addEventListener("click", () => { state.ids[cat.key] = p.id; if (state.conditions[cat.key] === "owned") delete state.conditions[cat.key]; openPicker = null; justPicked = cat.key; update(); });
@@ -375,7 +380,7 @@
     const u = usedInfo[part.usedKey];
     if (u) {
       const d = el("details");
-      d.append(el("summary", null, `Used: typically ${gbp(u.low)}–${gbp(u.high)} (${u.count} listings)`));
+      d.append(el("summary", null, u.count === 1 ? `Used: 1 listing at ${gbp(u.low)}` : u.low === u.high ? `Used: about ${gbp(u.low)} (${u.count} listings)` : `Used: typically ${gbp(u.low)}–${gbp(u.high)} (${u.count} listings)`));
       const ul = el("ul");
       for (const l of u.listings) {
         const li = el("li"); const a = el("a", null, `${gbp(l.price)} · ${l.title}`);
@@ -776,7 +781,7 @@
     $("consent-ok").addEventListener("click", () => { store.set("pcb-notice-ok", true); $("consent").hidden = true; });
   }
   // Shared with site/extra.js (components, saved builds, assistant).
-  window.YK = { CATEGORIES, GUIDES, parts, prices, usedInfo, live, catalog, templates, state, byId, partOf, priceFor, usedLow, usedHigh, usedRange, gbp, el, icon, withIcon,
+  window.YK = { CATEGORIES, GUIDES, parts, prices, usedInfo, live, catalog, templates, state, byId, partOf, priceFor, usedLow, usedHigh, usedRange, usedLabel, gbp, el, icon, withIcon,
     partVisual, specText, withTerms, toBuild, checkBuild, estimatePower: window.Compatibility.estimatePower, perfOf, pairingIssues, TIERS, conditionFor, missingSpecs,
     alternativesFor, errorCount, store, toast, b64, TERMS, syncList, animateList, loadIds, resolve, pickBuild, SEARCH_SITES, KEY_SPECS,
     issues: () => lastIssues, onUpdate: (fn) => listeners.push(fn), update: () => update(), setJustPicked: (k) => (justPicked = k) };

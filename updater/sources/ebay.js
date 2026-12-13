@@ -37,7 +37,7 @@ async function search(token, { query, category, condition, limit = 200 }) {
   if (!res.ok) throw new Error(`eBay search failed for "${query}": ${res.status}`);
   const data = await res.json();
   return (data.itemSummaries || []).filter((i) => i.price?.currency === "GBP").map((i) => ({
-    title: i.title, price: Number(i.price.value),
+    itemId: i.legacyItemId || i.itemId, title: i.title, price: Number(i.price.value),
     shipping: Number(i.shippingOptions?.[0]?.shippingCost?.value || 0),
     url: i.itemAffiliateWebUrl || i.itemWebUrl, condition, source: "eBay", image: i.thumbnailImages?.[0]?.imageUrl || i.image?.imageUrl || null,
   }));
@@ -59,10 +59,13 @@ async function collect(log = console.log) {
   const token = await getToken();
   if (!token) { log("eBay: no EBAY_CLIENT_ID/EBAY_CLIENT_SECRET set, skipping"); return null; }
   const out = {};
+  // Broad searches overlap ("Ryzen 3" and "Ryzen 5" both return the same listing), so keep each listing once.
+  const seen = new Set();
+  const fresh = (l) => { const k = l.itemId || l.url; if (seen.has(k)) return false; seen.add(k); return true; };
   for (const [category, queries] of Object.entries(discoveryQueries())) {
     out[category] = { new: [], used: [] };
     for (const query of queries) for (const condition of ["used", "new"]) {
-      try { out[category][condition].push(...await search(token, { query, category, condition })); }
+      try { out[category][condition].push(...(await search(token, { query, category, condition })).filter(fresh)); }
       catch (e) { log(`eBay: ${e.message}`); if (/daily limit/.test(e.message)) return out; }
     }
     log(`eBay: ${category}: ${out[category].used.length} used, ${out[category].new.length} new listings`);

@@ -3,7 +3,7 @@
 (function () {
   const Y = window.YK;
   if (!Y) return;
-  const { CATEGORIES, parts, el, icon, withIcon, gbp, partOf, priceFor, usedLow, usedHigh, usedRange, store, toast, state } = Y;
+  const { CATEGORIES, parts, el, icon, withIcon, gbp, partOf, priceFor, usedLow, usedHigh, usedRange, usedLabel, store, toast, state } = Y;
   const $ = (id) => document.getElementById(id);
   const catBy = Object.fromEntries(CATEGORIES.map((c) => [c.key, c]));
   const hasPrices = () => Object.keys(Y.prices).some((id) => Y.prices[id].new != null || Y.prices[id].used);
@@ -150,7 +150,7 @@
       const p = ids[cat.key] && partOf(cat.key, ids[cat.key]);
       if (!p) { lines.push(`${cat.label}: (not picked)`); continue; }
       const c = conditions?.[cat.key] || "new";
-      const price = c === "owned" ? "£0 (already owned)" : c === "used" ? (usedRange(p.id) ? `${usedRange(p.id)} used` : "used, no price yet") : priceFor(p.id, "new") != null ? `${gbp(priceFor(p.id, "new"))} new` : "no live price yet";
+      const price = c === "owned" ? "£0 (already owned)" : c === "used" ? (usedLabel(p.id) || "used, no price yet") : priceFor(p.id, "new") != null ? `${gbp(priceFor(p.id, "new"))} new` : "no live price yet";
       lines.push(`${cat.label}: ${p.name} | ${price}`);
     }
     lines.push("", `Total: ${totalText(f)}`, `Estimated power: about ${f.power.estimatedW}W (we recommend a ${f.power.recommendedPsuW}W+ power supply)`);
@@ -538,7 +538,7 @@
     const n = priceFor(p.id, "new"), u = usedRange(p.id);
     if (n == null && !u) box.append(el("span", "muted", "No live price yet"));
     if (n != null) box.append(el("strong", null, `${gbp(n)} new`));
-    if (u) box.append(el("span", "used", `${u} used`));
+    if (u) box.append(el("span", "used", usedLabel(p.id)));
     return box;
   }
   function stockText(p) {
@@ -641,7 +641,7 @@
     t.append(hr);
     const fields = { brand: "Brand", ...cat.fields, ...(ps.some((p) => p.gamingScore != null) ? { gamingScore: "Gaming score (higher is faster)" } : {}) };
     const fmt = (p, k) => { const v = k === "brand" ? brandOf(p) : p[k]; return v == null ? "Unknown" : Array.isArray(v) ? v.join(", ") : v === true ? "Yes" : v === false ? "No" : String(v); };
-    const priceRow = ["Price", ...ps.map((p) => { const n = priceFor(p.id, "new"); const u = usedRange(p.id); return [n != null && `${gbp(n)} new`, u && `${u} used`].filter(Boolean).join(" / ") || "No live price yet"; })];
+    const priceRow = ["Price", ...ps.map((p) => { const n = priceFor(p.id, "new"); const u = usedRange(p.id); return [n != null && `${gbp(n)} new`, u && usedLabel(p.id)].filter(Boolean).join(" / ") || "No live price yet"; })];
     t.append(rowOf(priceRow));
     for (const [k, label] of Object.entries(fields)) {
       const vals = ps.map((p) => fmt(p, k));
@@ -708,7 +708,7 @@
     box.append(links);
     const u = Y.usedInfo[p.usedKey];
     if (u?.listings?.length) {
-      box.append(el("h4", null, `Used on eBay: typically ${gbp(u.low)}–${gbp(u.high)}`));
+      box.append(el("h4", null, u.count === 1 ? `Used on eBay: 1 listing at ${gbp(u.low)}` : u.low === u.high ? `Used on eBay: about ${gbp(u.low)}` : `Used on eBay: typically ${gbp(u.low)}–${gbp(u.high)}`));
       const ul = el("ul", "used-list");
       for (const l of u.listings) { const li = el("li"); const a = el("a", null, `${gbp(l.price)} · ${l.title}`); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; li.append(a); ul.append(li); }
       box.append(ul);
